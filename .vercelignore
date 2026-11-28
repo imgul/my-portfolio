@@ -1,5 +1,6 @@
 # agent tooling: not needed to build or serve the site
 .agents
+.arena
 .claude
 skills-lock.json
 AGENTS.md
