@@ -11,13 +11,14 @@
  *   number     one big, true number and what it cost            (code-is-not-a-business-what-20-paying-customers-taught-me)
  *   versus     the thing people expect vs the thing that wins   (fee-vouchers-not-dashboards-what-schools-pay-for)
  *   code       the real code from the post, in an editor window (ai-features-in-laravel-…)
- *   image      AI illustration from assets/covers + a hook       (multi-tenant, grounded-exam-generation-with-rag-retrieval-and-evaluation)
+ *   image      source illustration from assets/covers + a hook
  *   headline   giant typographic claim on a bold colour          (distribution-beats-features-notes-from-cold-calling-schools)
  *   quote      the line from the post that people remember       (simple-wins-designing-for-the-least-technical-user-in-the-room)
  *   face       the author's photo next to a two-line hook        (agents-that-do-real-work-a-pragmatic-multi-agent-design)
  *   list       "N steps" with the steps visible                  (how-i-write-technical-posts-a-field-guide-with-examples)
  *   mockup     the artifact the post teaches you to make         (write-a-readme-people-actually-read)
  *   stack      editorial isometric Laravel architecture on a white grid
+ *   research   article-specific editorial artwork and source-backed evidence graphics
  *   terminal   proof: real test output                           (designing-the-database-for-a-school-erp)
  *
  * Posts without a `cover:` keep the generative dot art (src/blog/components/CoverArt.tsx).
@@ -32,6 +33,8 @@ import { createHash } from 'node:crypto'
 import { loadPosts, POSTS_DIR } from './blog.mjs'
 import { xml, wrap, width, fit } from './og.mjs'
 import { laravelScene } from './laravel-scenes.mjs'
+import { researchSvg, researchArtworkFile } from './research-covers.mjs'
+import { founderSvg } from './founder-covers.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
@@ -175,6 +178,13 @@ function highlight(line) {
 /* ---------------------------------------------------------------- styles */
 
 const STYLES = {
+  founder(c, p) {
+    return founderSvg(c, p)
+  },
+  /** Five content-led editorial compositions, with deterministic evidence graphics. */
+  research(c, p, a, ctx) {
+    return researchSvg(c, p, ctx)
+  },
   /** Laravel editorial series: vector geometry stays sharp at card and OG sizes. */
   stack(c, p) {
     const red = c.accent ?? '#f53003'
@@ -514,6 +524,17 @@ function brandPill(svg, side = 'right') {
 const imageCache = new Map()
 async function contextFor(p) {
   const c = p.cover
+  if (c.style === 'research') {
+    const source = researchArtworkFile(c)
+    if (!source) return {}
+    const file = path.join(root, 'assets/covers', source)
+    const key = `research|${file}|${fs.statSync(file).mtimeMs}`
+    if (!imageCache.has(key)) {
+      const buf = await sharp(file).resize({ width: 1400, withoutEnlargement: true }).jpeg({ quality: 92 }).toBuffer()
+      imageCache.set(key, { image: dataUri(buf, 'image/jpeg') })
+    }
+    return imageCache.get(key)
+  }
   if (c.style !== 'image') return {}
   const file = path.join(root, 'assets/covers', c.file ?? `${p.slug}.png`)
   const key = `${file}|${c.inset ?? 1}`
@@ -543,14 +564,21 @@ export async function coverSvg(p, { brand = false } = {}) {
   if (!c || !STYLES[c.style]) return null
   const accent = c.accent ?? CATEGORY_COLOR[p.category] ?? '#d4834f'
   const svg = STYLES[c.style](c, p, accent, await contextFor(p))
-  // the versus caption sits bottom-centre, so its pill moves to the empty bottom-left corner
-  return brand ? brandPill(svg, c.style === 'versus' ? 'left' : 'right') : svg
+  // Research and Founder covers already typeset their own brand in the safe area.
+  // The versus caption sits bottom-centre, so its pill moves to the empty bottom-left corner.
+  return brand && !['research', 'founder'].includes(c.style) ? brandPill(svg, c.style === 'versus' ? 'left' : 'right') : svg
 }
 
 /** PNG buffer (for the OG image), or null. */
 export async function coverPng(p, opts = { brand: true }) {
   const svg = await coverSvg(p, opts)
-  return svg ? render(svg) : null
+  if (!svg) return null
+  const png = render(svg)
+  // Matte research photography needs no millions of colours in a social thumbnail.
+  // Keep the actual OG PNG within the same 350 KB budget as the featured cover.
+  return p.cover.style === 'research'
+    ? sharp(png).png({ palette: true, colours: 256, dither: 0.8, effort: 9 }).toBuffer()
+    : png
 }
 
 /** Writes public/covers/<slug>.webp and <slug>-640.webp for every post with a cover. */
@@ -565,10 +593,18 @@ export async function writeCovers({ dir = path.join(root, 'public/covers'), shee
   const next = {}
   const self = fs.readFileSync(fileURLToPath(import.meta.url))
   const scenes = fs.readFileSync(new URL('./laravel-scenes.mjs', import.meta.url))
+  const research = fs.readFileSync(new URL('./research-covers.mjs', import.meta.url))
+  const founder = fs.readFileSync(new URL('./founder-covers.mjs', import.meta.url))
   let rendered = 0
   for (const p of posts) {
     const h = createHash('sha1').update(self).update(JSON.stringify(p.cover)).update(p.title).update(p.category)
     if (p.cover.style === 'stack') h.update(scenes)
+    if (p.cover.style === 'founder') h.update(founder)
+    if (p.cover.style === 'research') {
+      h.update(research)
+      const source = researchArtworkFile(p.cover)
+      if (source) h.update(fs.readFileSync(path.join(root, 'assets/covers', source)))
+    }
     if (p.cover.style === 'image') h.update(fs.readFileSync(path.join(root, 'assets/covers', p.cover.file ?? `${p.slug}.png`)))
     next[p.slug] = h.digest('hex').slice(0, 10)
     const outs = [[W, ''], [640, '-640']].map(([w, suffix]) => [w, path.join(dir, `${p.slug}${suffix}.webp`)])

@@ -1,13 +1,13 @@
 # Featured images ("covers")
 
-Every post gets a 1200×630 featured image. The same image shows up on the blog cards, in the post header, in `<PostLink>` cards, in the older/newer links at the bottom of a post, and as the post's Open Graph image (with a small brand pill), so a share on X, LinkedIn or WhatsApp shows exactly what the blog shows.
+Every post gets a 1200×630 featured image. The same image shows up on the blog cards, in the post header, in `<PostLink>` cards, in the older/newer links at the bottom of a post, and as the post's Open Graph image (with a small brand pill, or the `research` / `founder` styles’ built-in branding), so a share on X, LinkedIn or WhatsApp shows exactly what the blog shows.
 
 Covers are **rendered from the front matter**, not drawn by hand. You describe the cover in a `cover:` block and `scripts/covers.mjs` turns it into an image using the site's own fonts (Inter, Source Serif 4, JetBrains Mono). If the title or numbers change, the cover changes with them.
 
 ```
 npm run covers          # render changed covers + public/covers/_sheet.webp (all covers on one page)
 node scripts/covers.mjs # render changed covers only (runs automatically before `dev` and `build`)
-npm run test:covers     # check Laravel cover metadata, dimensions and social rendering
+npm run test:covers     # check Laravel, AI Research and Founder artwork, dimensions, evidence and social rendering
 ```
 
 Output: `public/covers/<slug>.webp` (1200 wide) and `<slug>-640.webp`, plus `manifest.json` (a content hash per cover; it skips unchanged covers and is added as `?v=` to image URLs so browsers never show an old cover). Both are committed. `_sheet.webp` is git-ignored.
@@ -23,7 +23,7 @@ People decide in about a second, usually on a phone, with the cover at 350 px wi
 5. **Category colour as the accent** (`CATEGORY_COLOR` in `src/blog/data.ts`) so the blog reads as one family. Override with `accent:` only when there's a reason.
 6. **Write a real `alt`.** Describe what's on the image and repeat its words. Cards use an empty alt (the title sits next to the image); the post header and the OG image use yours.
 
-## The eleven styles
+## The thirteen styles
 
 Choose the style that suits the content. The six Laravel-focused posts use a cohesive `stack` series inspired by Laravel's white-grid, isometric editorial artwork. Each post selects a distinct topic-specific scene; the right-hand artwork is not a relabeled tower. Copy a block from the listed post and change the words.
 
@@ -32,7 +32,7 @@ Choose the style that suits the content. The six Laravel-focused posts use a coh
 | `number` | One big, true number and what it meant | a result or a cost you can count | `code-is-not-a-business-what-20-paying-customers-taught-me` |
 | `versus` | What people expect vs what actually wins | a contrarian claim ("X, not Y") | `fee-vouchers-not-dashboards-what-schools-pay-for` |
 | `code` | The key code from the post in an editor window, one line lit | one snippet that *is* the answer | `an-attendance-flow-teachers-finish-in-under-a-minute` |
-| `image` | An illustration (`assets/covers/<slug>.png`) plus a hook | a concept that's easier to show than say | `grounded-exam-generation-with-rag-retrieval-and-evaluation` |
+| `image` | An illustration (`assets/covers/<slug>.png`) plus a hook | a concept that's easier to show than say | See image-style source rules below |
 | `headline` | A huge typographic claim on a bold colour | a short, punchy opinion | `distribution-beats-features-notes-from-cold-calling-schools` |
 | `quote` | The one line people remember | a real quote from a user or customer | `simple-wins-designing-for-the-least-technical-user-in-the-room` |
 | `face` | The author's photo beside a two-line hook | an opinion or a lesson tied to you | `agents-that-do-real-work-a-pragmatic-multi-agent-design` |
@@ -40,10 +40,13 @@ Choose the style that suits the content. The six Laravel-focused posts use a coh
 | `mockup` | The thing the post teaches you to make | a template or an artifact | `write-a-readme-people-actually-read` |
 | `terminal` | Proof: real test or command output | something you tested or measured | `designing-the-database-for-a-school-erp` |
 | `stack` | White isometric grid, red Laravel heading and bespoke topic-specific artwork | a Laravel architecture, safety or engineering guide | `multi-tenant-laravel-saas-the-architecture-i-actually-use` |
+| `research` | Editorial still life or deterministic evidence graphic, with a publication footer | a research concept, evaluation fixture or published finding | All five AI Research posts; see `docs/AI_RESEARCH_COVERS.md` |
+
+| `founder` | Bold editorial typography and a unique vector composition for each topic | founder lessons and early distribution | All 17 Founder posts; see `docs/FOUNDER_COVERS.md` |
 
 ### Fields
 
-All styles: `style`, `alt` (required), `kicker` (small caps line at the top, e.g. "Engineering · Laravel SaaS"), `accent` (hex, optional).
+All styles: `style`, `alt` (required). Most styles also support `kicker` (small caps line at the top, e.g. "Engineering · Laravel SaaS") and `accent` (hex, optional). The curated `research` and `founder` styles use their own palettes, captions and branding instead.
 
 - `number`: `big` ("~20"), `lines` (1–2 short lines; the last is in the accent colour), `sub`.
 - `versus`: `left.label` (the loser, struck out), `right.label`, `right.heading`, `right.rows` (`[label, value]` pairs), `right.totalLabel`, `right.total`, `sub`.
@@ -56,6 +59,10 @@ All styles: `style`, `alt` (required), `kicker` (small caps line at the top, e.g
 - `mockup`: `hook`, `repo`, `sections` (≤ 4), `badges` (optional `[key, value, colour]`).
 - `terminal`: `hook` (one line), `title`, `command`, `lines` (start passing lines with `✓`), `result`.
 - `stack`: `hook` (short headline), optional `hookLines` (1–4 balanced lines), `scene` (required: `tenancy`, `guard`, `controls`, `review`, `workflow`, or `streaming`), `sub` (short footer). `kicker` labels the topic; `accent` controls the heading/footer and defaults to Laravel red rather than the category colour; scenes share a fixed red/purple/blue palette. Pure vector artwork, rendered at 2× before WebP export; no external image or image-generation service required.
+
+- `research`: `scene` (required: `workflow`, `grounding`, `parsing`, `regression`, `grading`), `hookLines` (1–3 short lines), `hook` (the same lines joined with spaces), `alt` (80–160 characters). Each scene has its own composition, captions and source asset/evidence; do not reuse a scene for unrelated content. Add a new scene in `scripts/research-covers.mjs` for a new subject. Source PNGs remain under `assets/covers/`; both source art and renderer affect the cache hash. The built-in footer replaces the generic social brand pill. Full design survey, skill usage, evidence provenance and validation: [AI Research covers](AI_RESEARCH_COVERS.md).
+
+- `founder`: `scene` (required; article-specific registry in `scripts/founder-covers.mjs`), `hookLines` (2–3 curated lines matching the composition), `hook` (lines joined by spaces), `alt` (80–160 characters). Scene layouts, palettes, supporting copy and original illustrations live in `FOUNDER_BRIEFS` and `ARTS`. Add a new composition for a new article; do not relabel an existing scene. Its own branding replaces the generic social pill. See [Founder covers](FOUNDER_COVERS.md).
 
 Example for a new Laravel cover:
 

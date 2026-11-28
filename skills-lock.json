@@ -141,6 +141,27 @@
       "skillPath": "skills/marketing-psychology/SKILL.md",
       "computedHash": "9542dca644cf683b8d171b962054679a51b2e740bfad0692c2edcfd85d129c9c"
     },
+    "open-graph": {
+      "source": "kostja94/marketing-skills",
+      "commit": "ac823a127782355339f21aef6c87f1ccff751c84",
+      "sourceType": "github",
+      "skillPath": "skills/seo/on-page/open-graph/SKILL.md",
+      "computedHash": "df60bbc0dd6d682227c2481a8c6dc4458f53ab9b94371c9153cfd4f94216f668"
+    },
+    "open-graph-creator": {
+      "source": "jeremylongshore/tons-of-skills-marketplace",
+      "commit": "7f120f983d2e439a2170a415c829bf80f07407a7",
+      "sourceType": "github",
+      "skillPath": "skills/05-frontend-dev/open-graph-creator/SKILL.md",
+      "computedHash": "d3487519868abb17c390ed279992e9866be9e93095f9c0b90eff3c89eae364d7"
+    },
+    "opengraphio": {
+      "source": "membranedev/application-skills",
+      "commit": "f484c8265e70ec910a57342389cca5c5de7d8167",
+      "sourceType": "github",
+      "skillPath": "skills/opengraphio/SKILL.md",
+      "computedHash": "afabd941edda67a18e3d098bf7e36f015514702360c510c04d5384cee77063d6"
+    },
     "performance": {
       "source": "addyosmani/web-quality-skills",
       "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
@@ -183,6 +204,13 @@
       "skillPath": "skills/seo-audit/SKILL.md",
       "computedHash": "537ccf84d4a257cb1b6a9a3643fe56738632989768e1823ffe206ad1c64cd68a"
     },
+    "seo-blog-images": {
+      "source": "illyism/seo-skills",
+      "commit": "543ec5df0045883dabc0250187975143a673a696",
+      "sourceType": "github",
+      "skillPath": "content/seo-blog-images/SKILL.md",
+      "computedHash": "51e1b38e2df2dfad1efd363b27cc0b2436e6a95f874ef31f6d2dc67b2d89ff75"
+    },
     "sharp-edges": {
       "source": "trailofbits/skills",
       "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
@@ -218,6 +246,13 @@
       "skillPath": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor/SKILL.md",
       "computedHash": "8a15fe1e5cb75e02781bcf4d823a3ea32095c2e16c964c49182312f666aff866"
     },
+    "twitter-cards": {
+      "source": "kostja94/marketing-skills",
+      "commit": "ac823a127782355339f21aef6c87f1ccff751c84",
+      "sourceType": "github",
+      "skillPath": "skills/seo/on-page/twitter-cards/SKILL.md",
+      "computedHash": "e0d7e2555b87aca23d37639c39f7bd241b8bf82b8527eb76daaaa9e7cc404144"
+    },
     "ui-styling": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "8db36338810d0942567b97ce439affd1619fcf31",
@@ -252,6 +287,13 @@
       "sourceType": "github",
       "skillPath": "skills/react-best-practices/SKILL.md",
       "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+    },
+    "viral-hook-creator": {
+      "source": "ognjengt/founder-skills",
+      "commit": "a45931cad934dc6243a68f905485467935a4ad9a",
+      "sourceType": "github",
+      "skillPath": "skills/viral-hook-creator/SKILL.md",
+      "computedHash": "e83cb10af826b12bdf578452838ac90720f8fdff97635c7342fd5789098a7b4c"
     },
     "voiceprint": {
       "source": "charlie947/voiceprint",

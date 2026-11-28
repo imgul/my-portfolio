@@ -46,6 +46,8 @@ import { LEGAL, LEGAL_UPDATED } from '../src/blog/legal.mjs'
 import { AUTHOR as PERSON_INFO, BLOG_NAME, DOI_RE, LICENSES, PROFILES, activeProfiles, citationMeta, doiUrl, licenseFor, sameAs } from '../src/blog/scholar.mjs'
 import { SERIES, SERIES_STATUSES, seriesBySlug } from '../src/blog/series.mjs'
 import { LARAVEL_SCENES } from './laravel-scenes.mjs'
+import { RESEARCH_SCENES, researchArtworkFile } from './research-covers.mjs'
+import { FOUNDER_SCENES, FOUNDER_BRIEFS } from './founder-covers.mjs'
 
 export const SITE_URL = (process.env.VITE_SITE_URL || 'https://gulzaib.vercel.app').replace(/\/$/, '')
 /** Author identity lives in src/blog/scholar.mjs (shared with the browser). */
@@ -63,7 +65,7 @@ export const RESERVED_SLUGS = ['research', 'series']
 export const SERIES_FILE = fileURLToPath(new URL('../src/blog/series.mjs', import.meta.url)).replace(/\\\\/g, '/')
 export const ARTS = ['galaxy', 'dna', 'road', 'city', 'book', 'stack', 'network', 'tree', 'mountains', 'globe']
 /** Keep in sync with STYLES in scripts/covers.mjs (not imported here, so blog.mjs stays free of sharp/resvg). */
-export const COVER_STYLES = ['number', 'versus', 'code', 'image', 'headline', 'quote', 'face', 'list', 'mockup', 'terminal', 'stack']
+export const COVER_STYLES = ['number', 'versus', 'code', 'image', 'headline', 'quote', 'face', 'list', 'mockup', 'terminal', 'stack', 'research', 'founder']
 
 /** Absolute path of the posts folder (forward slashes). */
 export const POSTS_DIR = fileURLToPath(new URL('../src/blog/posts', import.meta.url)).replace(/\\/g, '/')
@@ -289,6 +291,18 @@ export function lintPosts(dir = POSTS_DIR) {
       if (!COVER_STYLES.includes(p.cover.style)) err(`cover.style must be one of ${COVER_STYLES.join(', ')}`)
       if (!p.cover.alt) err('cover.alt is required: describe what the featured image shows (it has text in it)')
       if (p.cover.style === 'stack' && !LARAVEL_SCENES.includes(p.cover.scene)) err(`cover.scene must be one of ${LARAVEL_SCENES.join(', ')}`)
+      if (p.cover.style === 'founder') {
+        if (!FOUNDER_SCENES.includes(p.cover.scene)) err(`cover.scene must be one of ${FOUNDER_SCENES.join(', ')}`)
+        if (!Array.isArray(p.cover.hookLines) || !p.cover.hookLines.length || p.cover.hookLines.length > 3 || p.cover.hookLines.some(l => typeof l !== 'string' || !l.trim())) err('founder cover.hookLines requires 1–3 non-empty text lines')
+        if (FOUNDER_BRIEFS[p.cover.scene]?.slug !== p.slug) err('founder cover scene must match its article; add a new composition for a new subject')
+        if (Array.isArray(p.cover.hookLines) && p.cover.hookLines.join(' ') !== p.cover.hook) err('founder cover.hook must match hookLines')
+      }
+      if (p.cover.style === 'research') {
+        if (!RESEARCH_SCENES.includes(p.cover.scene)) err(`cover.scene must be one of ${RESEARCH_SCENES.join(', ')}`)
+        if (!Array.isArray(p.cover.hookLines) || !p.cover.hookLines.length || p.cover.hookLines.length > 3 || p.cover.hookLines.some(l => typeof l !== 'string' || !l.trim())) err('research cover.hookLines requires 1–3 non-empty text lines')
+        const source = researchArtworkFile(p.cover)
+        if (source && !fs.existsSync(path.join(POSTS_DIR, '../../../assets/covers', source))) err(`research cover artwork assets/covers/${source} not found`)
+      }
       if (p.cover.style === 'image' && !fs.existsSync(path.join(POSTS_DIR, '../../../assets/covers', p.cover.file ?? `${p.slug}.png`))) err(`cover image assets/covers/${p.cover.file ?? `${p.slug}.png`} not found`)
     } else warn('no cover: add a featured image (docs/COVERS.md); posts with a cover get more clicks from cards and shares')
     const fm = matter(fs.readFileSync(path.join(dir, `${p.slug}.mdx`), 'utf8')).data
@@ -801,7 +815,7 @@ export function headTags({ post, posts, notFound, research, legal, series, lesso
   const lic = post ? LICENSES[post.license] : null
   const img = lessons ? ogUrl('lessons') : post ? ogImage(post) : series ? ogUrl(`series-${series.slug}`) : research ? ogUrl('research') : notFound ? ogUrl('404') : ogUrl('blog')
   const imgAlt = lessons ? 'Lessons that cost me something: founder notes by Muhammad Gulzaib' : post
-    ? `${post.title}: ${post.category} post by Muhammad Gulzaib`
+    ? post.cover?.alt ?? `${post.title}: ${post.category} post by Muhammad Gulzaib`
     : series
       ? `${series.title}: blog series by Muhammad Gulzaib`
       : research
