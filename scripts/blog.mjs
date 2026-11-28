@@ -62,7 +62,7 @@ export const RESERVED_SLUGS = ['research', 'series']
 export const SERIES_FILE = fileURLToPath(new URL('../src/blog/series.mjs', import.meta.url)).replace(/\\\\/g, '/')
 export const ARTS = ['galaxy', 'dna', 'road', 'city', 'book', 'stack', 'network', 'tree', 'mountains', 'globe']
 /** Keep in sync with STYLES in scripts/covers.mjs (not imported here, so blog.mjs stays free of sharp/resvg). */
-export const COVER_STYLES = ['number', 'versus', 'code', 'image', 'headline', 'quote', 'face', 'list', 'mockup', 'terminal']
+export const COVER_STYLES = ['number', 'versus', 'code', 'image', 'headline', 'quote', 'face', 'list', 'mockup', 'terminal', 'stack']
 
 /** Absolute path of the posts folder (forward slashes). */
 export const POSTS_DIR = fileURLToPath(new URL('../src/blog/posts', import.meta.url)).replace(/\\/g, '/')

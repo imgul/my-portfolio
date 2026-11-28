@@ -6,16 +6,14 @@ description: "A Laravel code review checklist covering authorisation, validation
 date: 2026-05-18
 category: Engineering
 cover:
-  style: list
-  big: "5"
-  hook: "Check the risky parts first"
-  items:
-    - "Access and tenant boundaries"
-    - "Validation and writes"
-    - "Queries and data changes"
-    - "Jobs and failure handling"
-    - "Tests and review feedback"
-  alt: "Five code review priorities: access and tenant boundaries, validation and writes, queries and data changes, jobs and failure handling, and tests and review feedback."
+  style: stack
+  kicker: "Code review · Field guide"
+  hook: "Check the risky parts first."
+  hookLines: ["Check the risky", "parts first."]
+  layers: ["Authorization", "Laravel", "Validation", "Tests"]
+  symbol: "check"
+  sub: "Access. Data. Queues. Failure paths."
+  alt: "Laravel. Check the risky parts first. Isometric stack on a white grid, with layers labeled Authorization, Laravel, Validation, Tests. Access. Data. Queues. Failure paths."
 tags: [laravel, php, testing, security, engineering]
 art: network
 level: Intermediate

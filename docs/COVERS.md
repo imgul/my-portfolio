@@ -7,6 +7,7 @@ Covers are **rendered from the front matter**, not drawn by hand. You describe t
 ```
 npm run covers          # render changed covers + public/covers/_sheet.webp (all covers on one page)
 node scripts/covers.mjs # render changed covers only (runs automatically before `dev` and `build`)
+npm run test:covers     # check Laravel cover metadata, dimensions and social rendering
 ```
 
 Output: `public/covers/<slug>.webp` (1200 wide) and `<slug>-640.webp`, plus `manifest.json` (a content hash per cover; it skips unchanged covers and is added as `?v=` to image URLs so browsers never show an old cover). Both are committed. `_sheet.webp` is git-ignored.
@@ -22,22 +23,23 @@ People decide in about a second, usually on a phone, with the cover at 350 px wi
 5. **Category colour as the accent** (`CATEGORY_COLOR` in `src/blog/data.ts`) so the blog reads as one family. Override with `accent:` only when there's a reason.
 6. **Write a real `alt`.** Describe what's on the image and repeat its words. Cards use an empty alt (the title sits next to the image); the post header and the OG image use yours.
 
-## The ten styles
+## The eleven styles
 
-Each existing post uses a different style so the strongest ones can be picked and reused. Copy the block from the listed post and change the words.
+Choose the style that suits the content. The six Laravel-focused posts use a cohesive `stack` series inspired by Laravel's white-grid, isometric editorial artwork. Copy a block from the listed post and change the words.
 
 | Style | Strategy | Use when the post has… | Example post |
 |---|---|---|---|
 | `number` | One big, true number and what it meant | a result or a cost you can count | `code-is-not-a-business-what-20-paying-customers-taught-me` |
 | `versus` | What people expect vs what actually wins | a contrarian claim ("X, not Y") | `fee-vouchers-not-dashboards-what-schools-pay-for` |
-| `code` | The key code from the post in an editor window, one line lit | one snippet that *is* the answer | `shipping-ai-features-in-laravel-without-blocking-your-app` |
-| `image` | An illustration (`assets/covers/<slug>.png`) plus a hook | a concept that's easier to show than say | `multi-tenant-laravel-saas-the-architecture-i-actually-use`, `grounded-exam-generation-with-rag-retrieval-and-evaluation` |
+| `code` | The key code from the post in an editor window, one line lit | one snippet that *is* the answer | `an-attendance-flow-teachers-finish-in-under-a-minute` |
+| `image` | An illustration (`assets/covers/<slug>.png`) plus a hook | a concept that's easier to show than say | `grounded-exam-generation-with-rag-retrieval-and-evaluation` |
 | `headline` | A huge typographic claim on a bold colour | a short, punchy opinion | `distribution-beats-features-notes-from-cold-calling-schools` |
 | `quote` | The one line people remember | a real quote from a user or customer | `simple-wins-designing-for-the-least-technical-user-in-the-room` |
 | `face` | The author's photo beside a two-line hook | an opinion or a lesson tied to you | `agents-that-do-real-work-a-pragmatic-multi-agent-design` |
 | `list` | "N steps" with the steps visible | a checklist or a process | `how-i-write-technical-posts-a-field-guide-with-examples` |
 | `mockup` | The thing the post teaches you to make | a template or an artifact | `write-a-readme-people-actually-read` |
 | `terminal` | Proof: real test or command output | something you tested or measured | `designing-the-database-for-a-school-erp` |
+| `stack` | White isometric grid, red Laravel heading and layered architecture | a Laravel architecture, safety or engineering guide | `multi-tenant-laravel-saas-the-architecture-i-actually-use` |
 
 ### Fields
 
@@ -53,6 +55,21 @@ All styles: `style`, `alt` (required), `kicker` (small caps line at the top, e.g
 - `list`: `big` (the count), `hook`, `items` (≤ 7, short).
 - `mockup`: `hook`, `repo`, `sections` (≤ 4), `badges` (optional `[key, value, colour]`).
 - `terminal`: `hook` (one line), `title`, `command`, `lines` (start passing lines with `✓`), `result`.
+- `stack`: `hook` (short headline), optional `hookLines` (1–4 balanced lines), `layers` (four short labels, top to bottom), `symbol` (`agent`, `shield`, `tenants`, `check`, or `flow`), `sub` (short footer). `kicker` labels the topic; `accent` defaults to Laravel red rather than the category colour. Pure vector artwork, rendered at 2× before WebP export; no external image or image-generation service required.
+
+Example for a new Laravel cover:
+
+```yaml
+cover:
+  style: stack
+  kicker: "SaaS · Multi-tenancy"
+  hook: "One database. Every tenant kept apart."
+  hookLines: ["One database.", "Every tenant", "kept apart."]
+  layers: ["Tenant context", "Laravel", "Global scopes", "Database"]
+  symbol: tenants
+  sub: "A tenant_id scope that fails closed."
+  alt: "Laravel. One database. Every tenant kept apart. Isometric stack on a white grid, with layers labeled Tenant context, Laravel, Global scopes, Database. A tenant_id scope that fails closed."
+```
 
 Text is measured with the real fonts and wrapped or shrunk to fit. If a one-line hook can't fit even at the smallest size, `covers.mjs` prints a warning and cuts it. Shorten the text instead of ignoring the warning.
 

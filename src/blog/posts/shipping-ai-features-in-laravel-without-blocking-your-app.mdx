@@ -5,25 +5,14 @@ description: "LLM calls are slow, flaky and expensive. How I wrap them in Larave
 date: 2026-06-22
 category: Engineering
 cover:
-  style: code
-  kicker: "Engineering · Laravel + LLMs"
+  style: stack
+  kicker: "AI features · Performance"
   hook: "Stream it or queue it. Never block."
-  file: "app/Http/Controllers/AssistantController.php"
-  badge: "200 · text/event-stream"
-  highlight: [5]
-  code: |
-    public function stream(Request $request, LlmClient $llm)
-    {
-        $prompt = $request->validate(['q' => 'required|string|max:2000'])['q'];
-
-        return response()->stream(function () use ($llm, $prompt) {
-            foreach ($llm->stream($prompt) as $chunk) {
-                echo 'data: ' . json_encode(['t' => $chunk]) . "\n\n";
-                flush();
-            }
-        }, 200, ['Content-Type' => 'text/event-stream']);
-    }
-  alt: "A Laravel controller that streams an LLM response with server-sent events, under the headline: Stream it or queue it. Never block."
+  hookLines: ["Stream it or", "queue it.", "Never block."]
+  layers: ["AI features", "Laravel", "Queue workers", "Streaming"]
+  symbol: "flow"
+  sub: "Fast responses. Background work. Safe retries."
+  alt: "Laravel. Stream it or queue it. Never block. Isometric stack on a white grid, with layers labeled AI features, Laravel, Queue workers, Streaming. Fast responses. Background work. Safe retries."
 tags: [laravel, ai, queues, openai, performance]
 art: network
 level: Intermediate
