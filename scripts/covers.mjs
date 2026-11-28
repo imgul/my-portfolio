@@ -35,6 +35,7 @@ import { xml, wrap, width, fit } from './og.mjs'
 import { laravelScene } from './laravel-scenes.mjs'
 import { researchSvg, researchArtworkFile } from './research-covers.mjs'
 import { founderSvg } from './founder-covers.mjs'
+import { guideSvg } from './guide-covers.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
@@ -178,6 +179,9 @@ function highlight(line) {
 /* ---------------------------------------------------------------- styles */
 
 const STYLES = {
+  guide(c, p) {
+    return guideSvg(c, p)
+  },
   founder(c, p) {
     return founderSvg(c, p)
   },
@@ -564,9 +568,9 @@ export async function coverSvg(p, { brand = false } = {}) {
   if (!c || !STYLES[c.style]) return null
   const accent = c.accent ?? CATEGORY_COLOR[p.category] ?? '#d4834f'
   const svg = STYLES[c.style](c, p, accent, await contextFor(p))
-  // Research and Founder covers already typeset their own brand in the safe area.
+  // Editorial covers already typeset their own brand in the safe area.
   // The versus caption sits bottom-centre, so its pill moves to the empty bottom-left corner.
-  return brand && !['research', 'founder'].includes(c.style) ? brandPill(svg, c.style === 'versus' ? 'left' : 'right') : svg
+  return brand && !['research', 'founder', 'guide'].includes(c.style) ? brandPill(svg, c.style === 'versus' ? 'left' : 'right') : svg
 }
 
 /** PNG buffer (for the OG image), or null. */
@@ -595,11 +599,13 @@ export async function writeCovers({ dir = path.join(root, 'public/covers'), shee
   const scenes = fs.readFileSync(new URL('./laravel-scenes.mjs', import.meta.url))
   const research = fs.readFileSync(new URL('./research-covers.mjs', import.meta.url))
   const founder = fs.readFileSync(new URL('./founder-covers.mjs', import.meta.url))
+  const guide = fs.readFileSync(new URL('./guide-covers.mjs', import.meta.url))
   let rendered = 0
   for (const p of posts) {
     const h = createHash('sha1').update(self).update(JSON.stringify(p.cover)).update(p.title).update(p.category)
     if (p.cover.style === 'stack') h.update(scenes)
     if (p.cover.style === 'founder') h.update(founder)
+    if (p.cover.style === 'guide') h.update(guide)
     if (p.cover.style === 'research') {
       h.update(research)
       const source = researchArtworkFile(p.cover)

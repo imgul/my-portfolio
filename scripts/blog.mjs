@@ -48,6 +48,7 @@ import { SERIES, SERIES_STATUSES, seriesBySlug } from '../src/blog/series.mjs'
 import { LARAVEL_SCENES } from './laravel-scenes.mjs'
 import { RESEARCH_SCENES, researchArtworkFile } from './research-covers.mjs'
 import { FOUNDER_SCENES, FOUNDER_BRIEFS } from './founder-covers.mjs'
+import { GUIDE_SCENES, GUIDE_BRIEFS } from './guide-covers.mjs'
 
 export const SITE_URL = (process.env.VITE_SITE_URL || 'https://gulzaib.vercel.app').replace(/\/$/, '')
 /** Author identity lives in src/blog/scholar.mjs (shared with the browser). */
@@ -65,7 +66,7 @@ export const RESERVED_SLUGS = ['research', 'series']
 export const SERIES_FILE = fileURLToPath(new URL('../src/blog/series.mjs', import.meta.url)).replace(/\\\\/g, '/')
 export const ARTS = ['galaxy', 'dna', 'road', 'city', 'book', 'stack', 'network', 'tree', 'mountains', 'globe']
 /** Keep in sync with STYLES in scripts/covers.mjs (not imported here, so blog.mjs stays free of sharp/resvg). */
-export const COVER_STYLES = ['number', 'versus', 'code', 'image', 'headline', 'quote', 'face', 'list', 'mockup', 'terminal', 'stack', 'research', 'founder']
+export const COVER_STYLES = ['number', 'versus', 'code', 'image', 'headline', 'quote', 'face', 'list', 'mockup', 'terminal', 'stack', 'research', 'founder', 'guide']
 
 /** Absolute path of the posts folder (forward slashes). */
 export const POSTS_DIR = fileURLToPath(new URL('../src/blog/posts', import.meta.url)).replace(/\\/g, '/')
@@ -291,6 +292,12 @@ export function lintPosts(dir = POSTS_DIR) {
       if (!COVER_STYLES.includes(p.cover.style)) err(`cover.style must be one of ${COVER_STYLES.join(', ')}`)
       if (!p.cover.alt) err('cover.alt is required: describe what the featured image shows (it has text in it)')
       if (p.cover.style === 'stack' && !LARAVEL_SCENES.includes(p.cover.scene)) err(`cover.scene must be one of ${LARAVEL_SCENES.join(', ')}`)
+      if (p.cover.style === 'guide') {
+        if (!GUIDE_SCENES.includes(p.cover.scene)) err(`cover.scene must be one of ${GUIDE_SCENES.join(', ')}`)
+        if (GUIDE_BRIEFS[p.cover.scene]?.slug !== p.slug) err('guide cover scene must match its article')
+        if (!Array.isArray(p.cover.hookLines) || p.cover.hookLines.length !== 2 || p.cover.hookLines.some(l => typeof l !== 'string' || !l.trim())) err('guide cover requires two non-empty headline lines')
+        if (Array.isArray(p.cover.hookLines) && p.cover.hookLines.join(' ') !== p.cover.hook) err('guide cover.hook must match hookLines')
+      }
       if (p.cover.style === 'founder') {
         if (!FOUNDER_SCENES.includes(p.cover.scene)) err(`cover.scene must be one of ${FOUNDER_SCENES.join(', ')}`)
         if (!Array.isArray(p.cover.hookLines) || !p.cover.hookLines.length || p.cover.hookLines.length > 3 || p.cover.hookLines.some(l => typeof l !== 'string' || !l.trim())) err('founder cover.hookLines requires 1–3 non-empty text lines')
