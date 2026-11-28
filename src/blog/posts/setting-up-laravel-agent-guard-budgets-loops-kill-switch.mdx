@@ -5,18 +5,14 @@ description: "Wire laravel-agent-guard into a laravel/ai agent: tenant budgets, 
 date: 2026-11-26
 category: Engineering
 cover:
-  style: terminal
-  kicker: "Engineering · laravel/ai · PHP 8.3"
-  hook: "A looping agent, stopped at step 3"
-  title: "laravel-agent-guard"
-  command: "php benchmarks/loop-budget-bench.php"
-  lines:
-    - "WITHOUT guard   5 steps   11000 tokens   $0.26"
-    - "WITH guard      3 steps    5700 tokens   $0.05"
-    - "✓ breaker tripped at step 3"
-    - "✓ steps 4-5 halted before leaving the server"
-  result: "5300 tokens saved"
-  alt: "Terminal output of the laravel-agent-guard loop benchmark: without the guard 5 steps, 11000 tokens and $0.26; with the guard 3 steps, 5700 tokens and $0.05, the breaker tripped at step 3."
+  style: stack
+  kicker: "Agent Guard · Setup guide"
+  hook: "Give every agent a way to stop."
+  hookLines: ["Give every agent", "a way to stop."]
+  layers: ["Tenant budgets", "Laravel", "Loop detection", "Kill switch"]
+  symbol: "shield"
+  sub: "Budgets, loop detection and the kill switch."
+  alt: "Laravel. Give every agent a way to stop. Isometric stack on a white grid, with layers labeled Tenant budgets, Laravel, Loop detection, Kill switch. Budgets, loop detection and the kill switch."
 tags: [laravel, php, ai, agents, open-source, multi-tenancy]
 art: stack
 level: Advanced
