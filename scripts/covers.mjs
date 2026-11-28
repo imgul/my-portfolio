@@ -31,6 +31,7 @@ import sharp from 'sharp'
 import { createHash } from 'node:crypto'
 import { loadPosts, POSTS_DIR } from './blog.mjs'
 import { xml, wrap, width, fit } from './og.mjs'
+import { laravelScene } from './laravel-scenes.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
@@ -177,48 +178,16 @@ const STYLES = {
   /** Laravel editorial series: vector geometry stays sharp at card and OG sizes. */
   stack(c, p) {
     const red = c.accent ?? '#f53003'
-    const labels = c.layers ?? ['AI agents', 'Laravel', 'Queue workers', 'Redis']
     const headline = c.hookLines?.length ? c.hookLines : null
     const { size, l: hook } = headline
       ? { size: fitLines(headline, 68, 610, SANS, 500), l: headline }
       : fitWrap(c.hook ?? p.title, [68, 64, 60, 56, 52, 48], 610, 4, SANS, 500)
-    const colors = ['#9263dd', red, '#24262b', '#2864ed']
-    const tops = [244, 325, 441, 497]
-    const heights = [65, 100, 40, 40]
-    // Front corner (875,y), width (250,-144), depth (-120,-70).
-    const plate = (y, h, fill, i) => `
-      <path d="M755 ${y - 70}L875 ${y}V${y + h}L755 ${y + h - 70}Z" fill="url(#side${i})"/>
-      <path d="M875 ${y}L1125 ${y - 144}V${y + h - 144}L875 ${y + h}Z" fill="${fill}"/>
-      <path d="M755 ${y - 70}L1005 ${y - 214}L1125 ${y - 144}L875 ${y}Z" fill="url(#glass)"/>
-      <path d="M755 ${y - 70}L1005 ${y - 214}L1125 ${y - 144}V${y + h - 144}L875 ${y + h}L755 ${y + h - 70}Z M755 ${y - 70}L875 ${y}L1125 ${y - 144} M875 ${y}V${y + h}" fill="none" stroke="#36383c" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M885 ${y + 7}L1116 ${y - 126}" stroke="#fff" stroke-opacity=".45"/>`
-    const icons = {
-      shield: '<path d="M-24 -28L0 -38L24 -28V0Q24 22 0 36Q-24 22 -24 0Z"/><path d="M-12 -2L-2 9L16 -13"/>',
-      tenants: '<rect x="-36" y="-24" width="28" height="48" rx="3"/><rect x="8" y="-24" width="28" height="48" rx="3"/><path d="M-22 -12V12M22 -12V12M-3 -36V36"/>',
-      check: '<rect x="-32" y="-30" width="64" height="60" rx="5"/><path d="M-20 -10L-14 -4L-4 -16M5 -9H20M-20 13L-14 19L-4 7M5 14H20"/>',
-      flow: '<rect x="-48" y="-14" width="24" height="28" rx="4"/><rect x="24" y="-14" width="24" height="28" rx="4"/><path d="M-18 0H18M8 -10L18 0L8 10"/>',
-      agent: '<rect x="-30" y="-22" width="60" height="48" rx="8"/><path d="M0 -22V-36M-14 -5V4M14 -5V4M-12 15H12M-40 -9V13M40 -9V13"/>',
-    }
     const defs = `
       <pattern id="grid" width="72" height="42" patternUnits="userSpaceOnUse"><path d="M0 0L72 42M72 0L0 42" fill="none" stroke="#e8e9ec" stroke-width=".8"/></pattern>
       <linearGradient id="fade"><stop stop-color="#fff"/><stop offset=".72" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#faf9fc" stop-opacity=".94"/><stop offset="1" stop-color="#eeeef4" stop-opacity=".9"/></linearGradient>
-      ${colors.map((color, i) => `<linearGradient id="side${i}" x1="0" x2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="${color}" stop-opacity=".19"/></linearGradient>`).join('')}
-      <filter id="ground" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>`
+      `
     return svgOpen('<rect width="1200" height="630" fill="#fff"/><rect width="1200" height="630" fill="url(#grid)"/><rect width="1200" height="630" fill="url(#fade)"/>', defs) +
-      // Ground-plane routing, behind the tower; no invented metrics or product badges.
-      `<path d="M600 652L810 531Q832 518 810 505L705 444Q682 431 705 418L772 379" fill="none" stroke="${red}" stroke-width="2.5"/>
-       <path d="M722 652L966 511Q986 499 966 487L925 463" fill="none" stroke="#2864ed" stroke-width="2.5"/>
-       <path d="M1204 536L1088 469Q1066 456 1088 443L1125 422" fill="none" stroke="${red}" stroke-width="2.5"/>
-       <ellipse cx="719" cy="452" rx="10" ry="6" fill="#fff" stroke="${red}" stroke-width="2"/>
-       <path d="M770 499L1017 356L1150 433L903 576Z" fill="#24262b" opacity=".1" filter="url(#ground)"/>` +
-      // Draw back-to-front so the upper decks occlude the lower decks correctly.
-      [3, 2, 1, 0].map((i) => plate(tops[i], heights[i], colors[i], i) +
-        `<g transform="matrix(1 -.576 0 1 875 ${tops[i]})">${T(125, heights[i] / 2 + (i === 1 ? 14 : 7), labels[i], { size: fitLines([labels[i]], i === 1 ? 43 : 23, 216, SANS, 500, 14), weight: 500, anchor: 'middle' })}</g>`).join('') +
-      `<g transform="matrix(1 -.576 1 .583 940 138)" fill="none" stroke="${red}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="-63" y="-48" width="126" height="96" rx="10" fill="#fff" fill-opacity=".8" stroke="${red}" stroke-opacity=".15"/>
-        ${icons[c.symbol] ?? icons.agent}
-       </g>` +
+      laravelScene(c.scene) +
       T(64, 100, 'Laravel', { size: 46, weight: 500, fill: red, ls: -2 }) +
       kicker(c.kicker ?? 'Architecture notes', 66, 139, '#777b83', 12) +
       lines(hook, 60, 466 - (hook.length - 1) * size * 1.09, size * 1.09, { size, weight: 500, fill: '#202124', ls: -2.5 }) +
@@ -595,9 +564,11 @@ export async function writeCovers({ dir = path.join(root, 'public/covers'), shee
   const old = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile, 'utf8')) : {}
   const next = {}
   const self = fs.readFileSync(fileURLToPath(import.meta.url))
+  const scenes = fs.readFileSync(new URL('./laravel-scenes.mjs', import.meta.url))
   let rendered = 0
   for (const p of posts) {
     const h = createHash('sha1').update(self).update(JSON.stringify(p.cover)).update(p.title).update(p.category)
+    if (p.cover.style === 'stack') h.update(scenes)
     if (p.cover.style === 'image') h.update(fs.readFileSync(path.join(root, 'assets/covers', p.cover.file ?? `${p.slug}.png`)))
     next[p.slug] = h.digest('hex').slice(0, 10)
     const outs = [[W, ''], [640, '-640']].map(([w, suffix]) => [w, path.join(dir, `${p.slug}${suffix}.webp`)])

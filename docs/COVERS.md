@@ -25,7 +25,7 @@ People decide in about a second, usually on a phone, with the cover at 350 px wi
 
 ## The eleven styles
 
-Choose the style that suits the content. The six Laravel-focused posts use a cohesive `stack` series inspired by Laravel's white-grid, isometric editorial artwork. Copy a block from the listed post and change the words.
+Choose the style that suits the content. The six Laravel-focused posts use a cohesive `stack` series inspired by Laravel's white-grid, isometric editorial artwork. Each post selects a distinct topic-specific scene; the right-hand artwork is not a relabeled tower. Copy a block from the listed post and change the words.
 
 | Style | Strategy | Use when the post has… | Example post |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Choose the style that suits the content. The six Laravel-focused posts use a coh
 | `list` | "N steps" with the steps visible | a checklist or a process | `how-i-write-technical-posts-a-field-guide-with-examples` |
 | `mockup` | The thing the post teaches you to make | a template or an artifact | `write-a-readme-people-actually-read` |
 | `terminal` | Proof: real test or command output | something you tested or measured | `designing-the-database-for-a-school-erp` |
-| `stack` | White isometric grid, red Laravel heading and layered architecture | a Laravel architecture, safety or engineering guide | `multi-tenant-laravel-saas-the-architecture-i-actually-use` |
+| `stack` | White isometric grid, red Laravel heading and bespoke topic-specific artwork | a Laravel architecture, safety or engineering guide | `multi-tenant-laravel-saas-the-architecture-i-actually-use` |
 
 ### Fields
 
@@ -55,7 +55,7 @@ All styles: `style`, `alt` (required), `kicker` (small caps line at the top, e.g
 - `list`: `big` (the count), `hook`, `items` (≤ 7, short).
 - `mockup`: `hook`, `repo`, `sections` (≤ 4), `badges` (optional `[key, value, colour]`).
 - `terminal`: `hook` (one line), `title`, `command`, `lines` (start passing lines with `✓`), `result`.
-- `stack`: `hook` (short headline), optional `hookLines` (1–4 balanced lines), `layers` (four short labels, top to bottom), `symbol` (`agent`, `shield`, `tenants`, `check`, or `flow`), `sub` (short footer). `kicker` labels the topic; `accent` defaults to Laravel red rather than the category colour. Pure vector artwork, rendered at 2× before WebP export; no external image or image-generation service required.
+- `stack`: `hook` (short headline), optional `hookLines` (1–4 balanced lines), `scene` (required: `tenancy`, `guard`, `controls`, `review`, `workflow`, or `streaming`), `sub` (short footer). `kicker` labels the topic; `accent` controls the heading/footer and defaults to Laravel red rather than the category colour; scenes share a fixed red/purple/blue palette. Pure vector artwork, rendered at 2× before WebP export; no external image or image-generation service required.
 
 Example for a new Laravel cover:
 
@@ -65,11 +65,25 @@ cover:
   kicker: "SaaS · Multi-tenancy"
   hook: "One database. Every tenant kept apart."
   hookLines: ["One database.", "Every tenant", "kept apart."]
-  layers: ["Tenant context", "Laravel", "Global scopes", "Database"]
-  symbol: tenants
+  scene: tenancy
   sub: "A tenant_id scope that fails closed."
-  alt: "Laravel. One database. Every tenant kept apart. Isometric stack on a white grid, with layers labeled Tenant context, Laravel, Global scopes, Database. A tenant_id scope that fails closed."
+  alt: "Laravel. One database. Every tenant kept apart. Three separate tenant buildings connect through a tenant_id filter to one shared database. A tenant_id scope that fails closed."
 ```
+
+### Topic-specific Laravel scenes
+
+The `stack` style name is retained for compatibility, but it no longer means a repeated tower. Artwork lives in `scripts/laravel-scenes.mjs`:
+
+| Scene | Illustration | Post |
+|---|---|---|
+| `tenancy` | Three isolated tenant buildings, a tenant-scope filter, one shared database | Multi-tenant Laravel SaaS |
+| `guard` | An agent loop interrupted by a shield and STOP barrier | Why AI agents need brakes |
+| `controls` | Budget slider, loop-detection toggle and physical HALT button | Agent Guard setup |
+| `review` | A pull-request diff with access, validation and queue-test checkpoints | Code review checklist |
+| `workflow` | Connected Laravel orchestrator, Python worker, Redis queue and evaluation panel | Production-ready AI agent |
+| `streaming` | A request branching into live token streaming and a queued background worker | Shipping AI features |
+
+Choose the scene by the article's subject, not for decoration. For a new subject, add a new composition instead of just changing a label or icon. Update the post's `alt` to describe the actual artwork. Both the renderer and scene source are included in the cover cache hash; scene edits regenerate the relevant covers. The same scene is rendered into the post's social PNG during production builds.
 
 Text is measured with the real fonts and wrapped or shrunk to fit. If a one-line hook can't fit even at the smallest size, `covers.mjs` prints a warning and cuts it. Shorten the text instead of ignoring the warning.
 
