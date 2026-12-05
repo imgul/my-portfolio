@@ -555,4 +555,28 @@ export function globe(n: number) {
   })
 }
 
-export const BUILDERS = [galaxy, dna, road, city, book, stack, neural, tree, mountains, globe]
+/** 10 pipeline: five stations along a conveyor, packets flowing left to right (Ship & watch) */
+function pipeline(n: number): Float32Array {
+  return build(n, (put, i) => {
+    const k = i / n
+    if (k < 0.16) {
+      // station shells: rings of particles around five nodes on the line
+      const st = Math.floor(Math.random() * 5)
+      const a = Math.random() * Math.PI * 2
+      const r = 0.3 + Math.random() * 0.06
+      put((st - 2) * 1.5 + Math.cos(a) * r, Math.sin(a) * r, gauss() * 0.1, 2)
+    } else if (k < 0.72) {
+      // conveyor: a tight stream running the length of the line
+      put(rand(-3.6, 3.6), gauss() * 0.03, gauss() * 0.03, 1)
+    } else if (k < 0.85) {
+      // status motes rising off the stations
+      const st = Math.floor(Math.random() * 5)
+      put((st - 2) * 1.5 + gauss() * 0.06, rand(0.15, 1.6), gauss() * 0.06, 3)
+    } else {
+      // dust drifting around the line
+      put(rand(-4.2, 4.2), gauss() * 0.45 + 0.2, gauss() * 0.8)
+    }
+  })
+}
+
+export const BUILDERS = [galaxy, dna, road, city, book, stack, neural, tree, mountains, globe, pipeline]

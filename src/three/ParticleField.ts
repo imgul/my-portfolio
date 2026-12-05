@@ -7,14 +7,15 @@ import { BUILDERS, gauss } from './shapes'
 /**
  * A single GPU particle system that morphs between one shape per section:
  * 0 galaxy · 1 DNA · 2 winding road · 3 city of boxes · 4 open book · 5 layer stack
- * 6 neural network · 7 tree with roots · 8 Margalla Hills · 9 globe with arcs.
+ * 6 neural network · 7 tree with roots · 8 Margalla Hills · 9 globe with arcs
+ * · 10 assembly-line pipeline (Ship & watch).
  * Shapes are built in ./shapes.ts. Morphing is a weighted crossfade (so jumping from
  * Intro to Contact goes straight there), and every shape has its own motion in the
  * vertex shader: orbiting stars, a spinning helix, flowing lane dashes, flickering
  * windows and traffic, a turning page, rising data packets, signals firing through
  * the network, swaying and falling leaves, a sparkle climbing the trail, pulses
- * flying along the globe arcs. Mouse repulsion, scroll turbulence and audio
- * reactivity are layered on top.
+ * flying along the globe arcs, packets riding the conveyor. Mouse repulsion, scroll
+ * turbulence and audio reactivity are layered on top.
  */
 
 export const SHAPES = BUILDERS.length
@@ -47,6 +48,7 @@ const CONFIG: ShapeConfig[] = [
   { pal: ['#ff9d5c', '#c6ff3d'], hc: 1, tilt: 0.08, spin: 0.08, opacity: 0.7, scale: 0.9, pos: [2.9, 0.2] }, // tree
   { pal: ['#7a8cff', '#ffb36b'], hc: 0.9, tilt: 0.16, spin: 0, face: { yaw: 0, sway: 0.18 }, opacity: 0.95, scale: 1, pos: [0.6, -0.25] }, // mountains
   { pal: ['#c6ff3d', '#5b8cff'], hc: 0, tilt: 0.42, spin: 0, face: { yaw: 0, sway: 0.45 }, opacity: 0.5, scale: 0.9, pos: [2.9, -0.4] }, // globe (behind contact copy)
+  { pal: ['#3dd6ff', '#c6ff3d'], hc: 0, tilt: 0.3, spin: 0, face: { yaw: 0.4, sway: 0.18 }, opacity: 0.8, scale: 0.9, pos: [2.2, 0.3] }, // pipeline
 ]
 
 const attrs = Array.from({ length: SHAPES }, (_, i) => `attribute vec4 aS${i};`).join('\n')
@@ -185,6 +187,20 @@ const vertex = /* glsl */ `
       g += 0.15 + 1.5 * exp(-pow((t - head) * 10.0, 2.0));
     } else if (tag(s.w, 3.0)) g += 0.6 + 0.4 * sin(uTime * 3.0 + s.x * 5.0);
     return s.xyz;
+  }
+  // 10 pipeline: packets ride the conveyor, stations pulse, status motes rise
+  vec3 shape10(vec4 s, inout float g) {
+    vec3 p = s.xyz;
+    if (tag(s.w, 1.0)) {
+      p.x = mod(p.x + uTime * 0.5 + 3.6, 7.2) - 3.6;
+      g += 0.55;
+    } else if (tag(s.w, 2.0)) {
+      g += 0.3 + 0.35 * sin(uTime * 1.7 + p.x * 2.2);
+    } else if (tag(s.w, 3.0)) {
+      p.y = 0.12 + mod(p.y - 0.12 + uTime * 0.32, 1.5);
+      g += 0.4;
+    }
+    return p;
   }
 
   void main() {
