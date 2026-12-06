@@ -276,75 +276,51 @@ export const stack: SkillGroup[] = [
 export type PipeStage = {
   id: string
   short: string
-  kicker: string
   title: string
   lead: string
-  body: string
   tools: string[]
-  /** typed status line under the tools: the command, then its result */
-  log: string
-  result: string
 }
 
 /**
- * The shipping lifecycle: one stage per card of the "Ship & watch" section.
- * Keep it to five stages; the sticky indicator and the meter assume it.
+ * The shipping lifecycle: one layer of the 3D anatomy stack in Pipeline.tsx.
+ * Keep it to five stages and four tools each; the stack, the sticky indicator
+ * and the layer labels assume it.
  */
 export const pipeline: PipeStage[] = [
   {
     id: 'build',
     short: 'Build',
-    kicker: '01 · Full stack',
     title: 'Full stack development',
     lead: 'The product itself: schema, API, interface.',
-    body: 'Every build starts at the database. I design the schema for the queries it will actually serve, put Laravel APIs in front of it with PHPUnit tests, and shape React interfaces a school clerk can use without training.',
-    tools: ['Laravel', 'PHP 8', 'MySQL', 'React', 'Next.js', 'Tailwind', 'REST APIs', 'PHPUnit'],
-    log: 'php artisan test --parallel',
-    result: '42 passed · 0 failures',
+    tools: ['Laravel', 'React', 'MySQL', 'REST APIs'],
   },
   {
     id: 'think',
     short: 'Think',
-    kicker: '02 · AI engineering',
     title: 'AI engineering',
     lead: 'LLMs wired in like any other dependency: versioned and measured.',
-    body: 'AI features earn their place by doing work: drafting exam papers in ZeroExam, answering support tickets, structuring messy data. Prompts live in code, outputs get checked, and token costs are watched like any other bill.',
-    tools: ['OpenAI API', 'Python', 'Flask', 'Prompt design', 'Evals', 'Function calling', 'Streaming'],
-    log: 'pytest evals/ --strict',
-    result: '18 passed · cost 0.4¢ / run',
+    tools: ['OpenAI API', 'Flask', 'Evals', 'Streaming'],
   },
   {
     id: 'orchestrate',
     short: 'Orchestrate',
-    kicker: '03 · RAG & agents',
     title: 'RAG & agentic workflows',
     lead: 'Retrieval over real documents. Agents that call real tools.',
-    body: 'When one prompt is not enough I reach for RAG: chunking, embeddings and vector search over the client’s own files, with citations so answers can be checked. On top of that sit agents with tools and memory, and a human approving anything that costs money.',
-    tools: ['RAG', 'Embeddings', 'Vector search', 'Tool use', 'Multi-agent', 'Memory', 'Human-in-the-loop'],
-    log: 'agent run --dry-run',
-    result: 'plan approved · budget ok',
+    tools: ['RAG', 'Vector search', 'Multi-agent', 'Human-in-the-loop'],
   },
   {
     id: 'ship',
     short: 'Ship',
-    kicker: '04 · DevOps',
     title: 'DevOps',
     lead: 'Deploys should be boring.',
-    body: 'Docker images, GitHub Actions pipelines, Nginx in front, Linux underneath. I have shipped to VPS boxes I can log into at 3am and to platforms that manage it for me. Either way: one command to deploy, one command to roll back.',
-    tools: ['Docker', 'GitHub Actions', 'CI/CD', 'Nginx', 'Linux', 'AWS', 'Azure', 'Vercel', 'Supabase'],
-    log: 'deploy --env prod',
-    result: '38s · rollback ready',
+    tools: ['Docker', 'GitHub Actions', 'Nginx', 'Vercel'],
   },
   {
     id: 'watch',
     short: 'Watch',
-    kicker: '05 · Post-deployment',
     title: 'After the deploy',
-    lead: 'The app is live. Now the real questions start.',
-    body: 'Prometheus scrapes metrics, Loki keeps the logs, Grafana turns both into dashboards I actually look at. Sentry catches what users hit, uptime checks catch what they don’t report, and analytics show what they really use. Every incident feeds the next build.',
-    tools: ['Prometheus', 'Grafana', 'Loki', 'Sentry', 'Uptime checks', 'Traces', 'Analytics', 'Insights'],
-    log: 'promtool query range p95',
-    result: '240ms · 0 alerts firing',
+    lead: 'Metrics, logs, traces, analytics. Every incident feeds the next build.',
+    tools: ['Prometheus', 'Grafana', 'Loki', 'Sentry'],
   },
 ]
 
