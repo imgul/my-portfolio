@@ -29,9 +29,9 @@ export default function Contact() {
   const words = ["Let's build", "what's next."]
 
   return (
-    <section className="contact" ref={root} data-shape="9" data-index="9" id="contact">
+    <section className="contact" ref={root} data-shape="9" data-index="10" id="contact">
       <p className="eyebrow mono">
-        <span>(09)</span> Contact
+        <span>(10)</span> Contact
       </p>
       <h2 className="contact__title" aria-label="Let's build what's next.">
         {words.map((w, wi) => (

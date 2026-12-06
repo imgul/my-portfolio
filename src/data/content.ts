@@ -273,6 +273,104 @@ export const stack: SkillGroup[] = [
   },
 ]
 
+export type StackTool = { name: string; logo: string }
+export type StackStep = { id: string; group: string; line: string; tint: string; tools: StackTool[] }
+
+/**
+ * The toolkit, box by box: each step of StackFlow.tsx assembles one box of
+ * tools. `logo` is a key in TECH_LOGOS (src/data/logos.ts). Keep the six
+ * groups; the tints and the copy assume them.
+ */
+export const stackSteps: StackStep[] = [
+  {
+    id: 'backend',
+    group: 'Backend',
+    line: 'Where the logic lives.',
+    tint: '#5b8cff',
+    tools: [
+      { name: 'PHP', logo: 'php' },
+      { name: 'Laravel', logo: 'laravel' },
+      { name: 'CodeIgniter', logo: 'codeigniter' },
+      { name: 'Symfony', logo: 'symfony' },
+      { name: 'Python', logo: 'python' },
+      { name: 'Flask', logo: 'flask' },
+      { name: 'REST APIs', logo: 'rest' },
+      { name: 'PHPUnit', logo: 'phpunit' },
+    ],
+  },
+  {
+    id: 'frontend',
+    group: 'Frontend',
+    line: 'What people touch.',
+    tint: '#3dd6ff',
+    tools: [
+      { name: 'JavaScript', logo: 'javascript' },
+      { name: 'React', logo: 'react' },
+      { name: 'Next.js', logo: 'nextjs' },
+      { name: 'Vue', logo: 'vue' },
+      { name: 'Tailwind', logo: 'tailwind' },
+      { name: 'SASS', logo: 'sass' },
+      { name: 'HTML5', logo: 'html5' },
+      { name: 'jQuery', logo: 'jquery' },
+    ],
+  },
+  {
+    id: 'ai',
+    group: 'AI',
+    line: 'The new plumbing.',
+    tint: '#c46bff',
+    tools: [
+      { name: 'RAG', logo: 'rag' },
+      { name: 'Agentic AI', logo: 'agents' },
+      { name: 'OpenAI API', logo: 'openai' },
+      { name: 'Hugging Face', logo: 'huggingface' },
+      { name: 'LLM Tooling', logo: 'llmtooling' },
+      { name: 'Automation', logo: 'automation' },
+    ],
+  },
+  {
+    id: 'data',
+    group: 'Data',
+    line: 'Where everything lands.',
+    tint: '#7ce8b0',
+    tools: [
+      { name: 'MySQL', logo: 'mysql' },
+      { name: 'MongoDB', logo: 'mongodb' },
+      { name: 'Supabase', logo: 'supabase' },
+    ],
+  },
+  {
+    id: 'ops',
+    group: 'Ops',
+    line: 'How it ships.',
+    tint: '#b8ff7a',
+    tools: [
+      { name: 'Docker', logo: 'docker' },
+      { name: 'GitHub Actions', logo: 'ghactions' },
+      { name: 'Linux / CLI', logo: 'linux' },
+      { name: 'Nginx', logo: 'nginx' },
+      { name: 'AWS', logo: 'aws' },
+      { name: 'Azure', logo: 'azure' },
+      { name: 'Git', logo: 'git' },
+      { name: 'Vercel', logo: 'vercel' },
+    ],
+  },
+  {
+    id: 'craft',
+    group: 'Craft',
+    line: 'How it stays good.',
+    tint: '#c6ff3d',
+    tools: [
+      { name: 'System Design', logo: 'sysdesign' },
+      { name: 'Design Patterns', logo: 'patterns' },
+      { name: 'OOP · SOLID', logo: 'oop' },
+      { name: 'Shopify', logo: 'shopify' },
+      { name: 'Mentoring', logo: 'mentoring' },
+      { name: 'Product', logo: 'product' },
+    ],
+  },
+]
+
 export type Agent = { id: string; name: string; role: string; log: string[] }
 
 export const agents: Agent[] = [
@@ -361,4 +459,4 @@ export const languages = [
   { name: 'Urdu', level: 'Native' },
 ]
 
-export const SECTIONS = ['Intro', 'Manifesto', 'Journey', 'Ventures', 'Notes', 'Stack', 'Agents', 'Learning', 'Beyond', 'Contact']
+export const SECTIONS = ['Intro', 'Manifesto', 'Journey', 'Ventures', 'Notes', 'Stack', 'Toolkit', 'Agents', 'Learning', 'Beyond', 'Contact']

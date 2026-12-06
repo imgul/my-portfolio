@@ -88,10 +88,10 @@ export default function Agents() {
   }
 
   return (
-    <section className="agents" ref={root} data-shape="6" data-index="6" id="agents">
+    <section className="agents" ref={root} data-shape="6" data-index="7" id="agents">
       <header className="section-head">
         <p className="eyebrow mono">
-          <span>(06)</span> AI systems
+          <span>(07)</span> AI systems
         </p>
         <h2 className="display" data-reveal>
           The AI-native <em>company.</em>

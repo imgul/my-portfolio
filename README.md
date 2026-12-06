@@ -10,7 +10,7 @@ A portfolio you can see, hear and feel, built for Muhammad Gulzaib (Gul): Founde
 | Motion | **GSAP + ScrollTrigger** (pinned manifesto, horizontal journey, stacking venture cards, counters, split-letter reveals) and **Lenis** smooth scroll |
 | Sound | **Web Audio API**, fully generative with no audio files. The default **Soundtrack** gives every section its own piece of music matched to its 3D shape (Interstellar-style organ for the galaxy, Bach for Learning, birdsong and a wooden flute for the Margalla Hills…) and crossfades between them as you scroll. Everything stays calm, with no drums or noise beds. Soft UI sounds. |
 | Haptics | **Vibration API** on Android, plus the iOS 18+ Safari switch-checkbox haptic trick |
-| Interaction | Magnetic buttons, custom cursor, 3D tilt cards, a playable "stack synth", a clickable multi-agent orchestrator with a live terminal, velocity-reactive marquees |
+| Interaction | Magnetic buttons, custom cursor, 3D tilt cards, a playable "stack synth", a clickable multi-agent orchestrator with a live terminal, velocity-reactive marquees, a scroll-assembled logo toolkit (six boxes of brand-marked tool tiles, `scripts/gen-logos.mjs` generates the marks from simple-icons) |
 | App | React 19 + TypeScript + Vite |
 
 Press **M** to toggle sound and **N** to switch the music track. The site respects `prefers-reduced-motion`.
@@ -27,6 +27,7 @@ The default track, **Soundtrack** (`src/lib/sound/themes/soundtrack.ts`, instrum
 | Ventures | city | **City Lights** | minimalist marimba cell that shifts against the beat (F lydian) |
 | Notes | book | **Pages** | solo felt piano, rolled chords and a rubato melody |
 | Stack | layers | **Clockwork** | two kalimbas meshing like gears, 4 against 3 (E minor) |
+| Toolkit | layers | **Workbench** | a plucked pulse sorting tools into boxes, a mallet melody through the chord (C major) |
 | Agents | neural net | **Many Minds** | three "agents" (bell, kalimba, piano) looping phrases of different lengths (D dorian) |
 | Learning | tree | **Study Hall** | Bach's Prelude in C on piano with a cello pedal, classic study music |
 | Beyond | mountains | **Margalla Trail** | nature: birdsong, a breeze, a mountain stream, wooden-flute phrases, a soft drone |

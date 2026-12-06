@@ -17,10 +17,10 @@ export default function Beyond() {
   }
 
   return (
-    <section className="beyond" data-shape="8" data-index="8" id="beyond">
+    <section className="beyond" data-shape="8" data-index="9" id="beyond">
       <header className="section-head">
         <p className="eyebrow mono">
-          <span>(08)</span> Beyond the code
+          <span>(09)</span> Beyond the code
         </p>
         <h2 className="display" data-reveal>
           Mountains, motorcycles <em>&amp;</em> machines that think.

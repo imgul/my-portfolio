@@ -10,12 +10,14 @@
  *  3 Ventures   city       "City Lights"     minimalist marimba cell, F lydian
  *  4 Notes      book       "Pages"           solo felt piano, rubato
  *  5 Stack      layers     "Clockwork"       two kalimbas in 4-against-3, E minor
- *  6 Agents     neural net "Many Minds"      three voices (bell, kalimba, piano) looping
+ *  6 Toolkit    boxes      "Workbench"       a plucked pulse sorting tools, a mallet
+ *                                            melody through the chord, C major
+ *  7 Agents     neural net "Many Minds"      three voices (bell, kalimba, piano) looping
  *                                            phrases of different lengths, D dorian
- *  7 Learning   tree       "Study Hall"      Bach-style prelude on piano + cello (classic study music)
- *  8 Beyond     mountains  "Margalla Trail"  nature: birdsong, breeze, a mountain stream,
+ *  8 Learning   tree       "Study Hall"      Bach-style prelude on piano + cello (classic study music)
+ *  9 Beyond     mountains  "Margalla Trail"  nature: birdsong, breeze, a mountain stream,
  *                                            a wooden flute and a soft drone
- *  9 Contact    globe      "Homecoming"      warm piano arpeggios + strings, D major
+ *  10 Contact   globe      "Homecoming"      warm piano arpeggios + strings, D major
  */
 import { Ambience } from '../ambience'
 import { feltPiano, organ, strings, drone, pluck, mallet, flute, tock } from '../instruments'
@@ -250,7 +252,36 @@ const clockwork = () =>
     },
   })
 
-/* ---------------------------------------------------------------- 6 Agents */
+/* --------------------------------------------------------------- 6 Toolkit */
+const BENCH = [
+  { root: 48, t: [60, 64, 67, 72] }, // C
+  { root: 53, t: [60, 65, 69, 74] }, // F
+  { root: 45, t: [59, 64, 68, 71] }, // Am7
+  { root: 43, t: [59, 62, 67, 71] }, // G
+]
+const workbench = () =>
+  new Piece({
+    level: 1.3,
+    step: 0.34,
+    scale: [60, 62, 64, 67, 69, 72, 74, 76],
+    onStep(p, r, s, t) {
+      const c = BENCH[Math.floor(s / 16) % 4]
+      if (s % 16 === 0) {
+        p.chord(t, 1.1)
+        p.voices.push(drone(r, c.root, t, 0.03))
+      }
+      // a steady pulse sorting tools into the box: root, then fifth
+      if (s % 4 === 0) pluck(r, c.root + 12, t + hum(), 0.6, { loss: 0.988, soft: 0.7, level: 0.085, tone: 1600 })
+      if (s % 4 === 2) pluck(r, c.root + 19, t + hum(), 0.5, { loss: 0.988, soft: 0.7, level: 0.07, tone: 1600 })
+      // a mallet melody picking through the chord, alternating sides of the bench
+      const mel = [0, 2, 1, 3, 2, 0]
+      mallet(r, c.t[mel[s % 6]], t + hum(), 0.5, { ratio: 4.6, partial: 0.22, decay: 1.3, level: 0.032, pan: s % 2 ? 0.22 : -0.22 })
+      // a small chime when a box seals (every other bar)
+      if (s % 32 === 30) bell(r, c.t[3] + 12, t, 0.007, r.musicBus, 2.4, 3)
+    },
+  })
+
+/* -------------------------------------------------------------- 7 Agents */
 const DORIAN = [0, 2, 3, 5, 7, 9, 10]
 const deg = (d: number, base = 62) => base + DORIAN[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)
 const manyMinds = () =>
@@ -273,7 +304,7 @@ const manyMinds = () =>
     },
   })
 
-/* -------------------------------------------------------------- 7 Learning */
+/* -------------------------------------------------------------- 8 Learning */
 // Bach, Prelude in C (BWV 846), the classic study piece: five notes per bar,
 // played as 1-2-3-4-5-3-4-5 twice.
 const PRELUDE = [
@@ -313,7 +344,7 @@ const studyHall = () =>
     },
   })
 
-/* ----------------------------------------------------------------- 8 Trail */
+/* ----------------------------------------------------------------- 9 Trail */
 const streamCache = new WeakMap<BaseAudioContext, AudioBuffer>()
 /** 6 s of babbling water: soft pink-ish noise with random bubbling. */
 function streamBuffer(ctx: BaseAudioContext) {
@@ -417,7 +448,7 @@ const trail = (env: Env) => {
   })
 }
 
-/* ---------------------------------------------------------------- 9 Globe */
+/* --------------------------------------------------------------- 10 Globe */
 const HOME = [
   { b: 38, arp: [50, 57, 62, 66, 69, 66, 62, 57], pad: [62, 66, 69], top: 78 }, // D
   { b: 37, arp: [49, 57, 61, 64, 69, 64, 61, 57], pad: [61, 64, 69], top: 76 }, // A/C#
@@ -451,6 +482,7 @@ const PIECES: { title: string; make: (env: Env) => Piece }[] = [
   { title: 'City Lights', make: cityLights },
   { title: 'Pages', make: pages },
   { title: 'Clockwork', make: clockwork },
+  { title: 'Workbench', make: workbench },
   { title: 'Many Minds', make: manyMinds },
   { title: 'Study Hall', make: studyHall },
   { title: 'Margalla Trail', make: trail },

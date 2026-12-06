@@ -1592,6 +1592,117 @@ section {
   box-shadow: 0 0 8px rgba(198, 255, 61, 0.6);
 }
 
+/* ---------- StackFlow (the toolkit) ---------- */
+.sflow__step + .sflow__step {
+  margin-top: 11vh;
+}
+.sflow__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.sflow__num {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(34px, 3.6vw, 56px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.sflow__meta-txt {
+  min-width: 0;
+}
+.sflow__name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 34px);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.sflow__line {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 2px;
+}
+.sflow__count {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s;
+}
+.sflow__box {
+  --tint: var(--accent);
+  position: relative;
+  border-radius: 22px;
+  padding: clamp(16px, 2.2vw, 26px);
+  transition: background 0.6s, box-shadow 0.6s;
+}
+.sflow__box.is-sealed {
+  background: color-mix(in srgb, var(--tint) 4%, transparent);
+  box-shadow: 0 0 44px color-mix(in srgb, var(--tint) 10%, transparent);
+}
+.sflow__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sflow__frame rect {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  transition: filter 0.6s;
+}
+.sflow__box.is-sealed .sflow__frame rect {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tint) 55%, transparent));
+}
+.sflow__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 10px;
+}
+.sflow__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 13px 11px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(22, 22, 30, 0.72), rgba(11, 11, 16, 0.72));
+  transition: transform 0.35s var(--ease), border-color 0.35s, box-shadow 0.35s;
+  will-change: transform;
+}
+.sflow__tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), 0 0 22px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+.sflow__tile svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--brand);
+}
+.sflow__mono {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+  line-height: 22px;
+}
+.sflow__tile span {
+  font-size: 12.5px;
+  color: #cfcfc8;
+  line-height: 1.3;
+}
+.sflow__cap {
+  margin-top: 10vh;
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
 /* ---------- Agents ---------- */
 .agents__wrap {
   display: grid;
@@ -2390,6 +2501,9 @@ section {
   .stack__keys {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .sflow__tiles {
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  }
 }
 @media (max-width: 1024px) {
   .hud__section,
@@ -2565,6 +2679,31 @@ section {
     transform: none;
     display: block;
     margin-top: 12px;
+  }
+  .sflow__meta {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sflow__count {
+    margin-left: 0;
+  }
+  .sflow__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sflow__tile {
+    padding: 11px 11px 9px;
+  }
+  .sflow__tile svg {
+    width: 18px;
+    height: 18px;
+  }
+  .sflow__mono {
+    font-size: 10.5px;
+    line-height: 18px;
+  }
+  .sflow__tile span {
+    font-size: 11.5px;
   }
 }
 

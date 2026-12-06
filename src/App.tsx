@@ -16,6 +16,7 @@ import Journey from './components/Journey'
 import Ventures from './components/Ventures'
 import Lessons from './components/Lessons'
 import Stack from './components/Stack'
+import StackFlow from './components/StackFlow'
 import Agents from './components/Agents'
 import Education from './components/Education'
 import Beyond from './components/Beyond'
@@ -137,6 +138,7 @@ export default function App() {
         <Ventures />
         <Lessons />
         <Stack />
+        <StackFlow />
         <Agents />
         <Education />
         <Beyond />
