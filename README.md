@@ -6,8 +6,8 @@ A portfolio you can see, hear and feel, built for Muhammad Gulzaib (Gul): Founde
 
 | Layer | Tech |
 | --- | --- |
-| 3D | **Three.js**. A single GPU particle system (up to 20k points) with its own animated shape for every section: galaxy (Intro) → DNA (Manifesto) → winding road with milestones (Journey) → city of boxes (Ventures) → open book with a turning page (Notes) → floating stack layers (Stack) → a faint far-away haze (the Ship & watch section runs its own three.js scene: a car that assembles itself from parts, blueprint-style, with shadows and bloom) → neural network (Agents) → tree with roots (Learning) → Margalla Hills with a trail and sun (Beyond) → globe with arcs from Islamabad (Contact). Custom GLSL morphs the shapes in a staggered wave and adds per-shape motion, gentle mouse repulsion and scroll turbulence. Each shape sits beside its section's text, and a "reading mode" slows and dims the scene while you read, then wakes it when you scroll. |
-| Motion | **GSAP + ScrollTrigger** (pinned manifesto, horizontal journey, stacking venture cards, a car that assembles itself from parts on scroll, counters, split-letter reveals) and **Lenis** smooth scroll |
+| 3D | **Three.js**. A single GPU particle system (up to 20k points) with its own animated shape for every section: galaxy (Intro) → DNA (Manifesto) → winding road with milestones (Journey) → city of boxes (Ventures) → open book with a turning page (Notes) → floating stack layers (Stack) → neural network (Agents) → tree with roots (Learning) → Margalla Hills with a trail and sun (Beyond) → globe with arcs from Islamabad (Contact). Custom GLSL morphs the shapes in a staggered wave and adds per-shape motion, gentle mouse repulsion and scroll turbulence. Each shape sits beside its section's text, and a "reading mode" slows and dims the scene while you read, then wakes it when you scroll. |
+| Motion | **GSAP + ScrollTrigger** (pinned manifesto, horizontal journey, stacking venture cards, counters, split-letter reveals) and **Lenis** smooth scroll |
 | Sound | **Web Audio API**, fully generative with no audio files. The default **Soundtrack** gives every section its own piece of music matched to its 3D shape (Interstellar-style organ for the galaxy, Bach for Learning, birdsong and a wooden flute for the Margalla Hills…) and crossfades between them as you scroll. Everything stays calm, with no drums or noise beds. Soft UI sounds. |
 | Haptics | **Vibration API** on Android, plus the iOS 18+ Safari switch-checkbox haptic trick |
 | Interaction | Magnetic buttons, custom cursor, 3D tilt cards, a playable "stack synth", a clickable multi-agent orchestrator with a live terminal, velocity-reactive marquees |
@@ -27,7 +27,6 @@ The default track, **Soundtrack** (`src/lib/sound/themes/soundtrack.ts`, instrum
 | Ventures | city | **City Lights** | minimalist marimba cell that shifts against the beat (F lydian) |
 | Notes | book | **Pages** | solo felt piano, rolled chords and a rubato melody |
 | Stack | layers | **Clockwork** | two kalimbas meshing like gears, 4 against 3 (E minor) |
-| Ship & watch | pipeline | **Flowline** | a steady plucked pulse, two mallets trading eighths, a deploy chime (B minor) |
 | Agents | neural net | **Many Minds** | three "agents" (bell, kalimba, piano) looping phrases of different lengths (D dorian) |
 | Learning | tree | **Study Hall** | Bach's Prelude in C on piano with a cello pedal, classic study music |
 | Beyond | mountains | **Margalla Trail** | nature: birdsong, a breeze, a mountain stream, wooden-flute phrases, a soft drone |

@@ -70,10 +70,10 @@ export default function Education() {
   )
 
   return (
-    <section className="edu" ref={root} data-shape="7" data-index="8" id="learning">
+    <section className="edu" ref={root} data-shape="7" data-index="7" id="learning">
       <header className="section-head">
         <p className="eyebrow mono">
-          <span>(08)</span> Learning
+          <span>(07)</span> Learning
         </p>
         <h2 className="display" data-reveal>
           Always a <em>student.</em>

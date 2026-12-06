@@ -273,58 +273,6 @@ export const stack: SkillGroup[] = [
   },
 ]
 
-export type PipeStage = {
-  id: string
-  /** the computer part this stage mounts, shown as the label */
-  part: string
-  title: string
-  lead: string
-  tools: string[]
-}
-
-/**
- * The shipping lifecycle: one car part of the 3D build in Pipeline.tsx.
- * Keep it to five stages and four tools each; the parts, the sticky
- * indicator and the labels assume it.
- */
-export const pipeline: PipeStage[] = [
-  {
-    id: 'build',
-    part: 'Chassis',
-    title: 'Full stack development',
-    lead: 'The structure everything bolts onto: schema, API, interface.',
-    tools: ['Laravel', 'React', 'MySQL', 'REST APIs'],
-  },
-  {
-    id: 'think',
-    part: 'Engine',
-    title: 'AI engineering',
-    lead: 'The power unit. Prompts tuned like maps, outputs measured.',
-    tools: ['OpenAI API', 'Flask', 'Evals', 'Streaming'],
-  },
-  {
-    id: 'orchestrate',
-    part: 'Transmission',
-    title: 'RAG & agentic workflows',
-    lead: 'Power into motion. Agents that do real work in gear.',
-    tools: ['RAG', 'Vector search', 'Multi-agent', 'Human-in-the-loop'],
-  },
-  {
-    id: 'ship',
-    part: 'Wheels',
-    title: 'DevOps',
-    lead: 'Contact with the road: images built once, shipped anywhere.',
-    tools: ['Docker', 'GitHub Actions', 'Nginx', 'Vercel'],
-  },
-  {
-    id: 'watch',
-    part: 'Dashboard',
-    title: 'After the deploy',
-    lead: 'Gauges, lights and warning signals. Every incident feeds the next build.',
-    tools: ['Prometheus', 'Grafana', 'Loki', 'Sentry'],
-  },
-]
-
 export type Agent = { id: string; name: string; role: string; log: string[] }
 
 export const agents: Agent[] = [
@@ -413,4 +361,4 @@ export const languages = [
   { name: 'Urdu', level: 'Native' },
 ]
 
-export const SECTIONS = ['Intro', 'Manifesto', 'Journey', 'Ventures', 'Notes', 'Stack', 'Pipeline', 'Agents', 'Learning', 'Beyond', 'Contact']
+export const SECTIONS = ['Intro', 'Manifesto', 'Journey', 'Ventures', 'Notes', 'Stack', 'Agents', 'Learning', 'Beyond', 'Contact']

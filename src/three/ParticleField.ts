@@ -7,15 +7,14 @@ import { BUILDERS, gauss } from './shapes'
 /**
  * A single GPU particle system that morphs between one shape per section:
  * 0 galaxy · 1 DNA · 2 winding road · 3 city of boxes · 4 open book · 5 layer stack
- * 6 neural network · 7 tree with roots · 8 Margalla Hills · 9 globe with arcs
- * · 10 a faint far-away haze (Ship & watch carries its own WebGL scene).
+ * 6 neural network · 7 tree with roots · 8 Margalla Hills · 9 globe with arcs.
  * Shapes are built in ./shapes.ts. Morphing is a weighted crossfade (so jumping from
  * Intro to Contact goes straight there), and every shape has its own motion in the
  * vertex shader: orbiting stars, a spinning helix, flowing lane dashes, flickering
  * windows and traffic, a turning page, rising data packets, signals firing through
  * the network, swaying and falling leaves, a sparkle climbing the trail, pulses
- * flying along the globe arcs. Mouse
- * repulsion, scroll turbulence and audio reactivity are layered on top.
+ * flying along the globe arcs. Mouse repulsion, scroll turbulence and audio
+ * reactivity are layered on top.
  */
 
 export const SHAPES = BUILDERS.length
@@ -48,7 +47,6 @@ const CONFIG: ShapeConfig[] = [
   { pal: ['#ff9d5c', '#c6ff3d'], hc: 1, tilt: 0.08, spin: 0.08, opacity: 0.7, scale: 0.9, pos: [2.9, 0.2] }, // tree
   { pal: ['#7a8cff', '#ffb36b'], hc: 0.9, tilt: 0.16, spin: 0, face: { yaw: 0, sway: 0.18 }, opacity: 0.95, scale: 1, pos: [0.6, -0.25] }, // mountains
   { pal: ['#c6ff3d', '#5b8cff'], hc: 0, tilt: 0.42, spin: 0, face: { yaw: 0, sway: 0.45 }, opacity: 0.5, scale: 0.9, pos: [2.9, -0.4] }, // globe (behind contact copy)
-  { pal: ['#3dd6ff', '#c6ff3d'], hc: 0, tilt: 0.1, spin: 0.01, opacity: 0.16, scale: 1.15, pos: [0.4, 0] }, // haze (Ship & watch has its own WebGL scene)
 ]
 
 const attrs = Array.from({ length: SHAPES }, (_, i) => `attribute vec4 aS${i};`).join('\n')
@@ -187,21 +185,6 @@ const vertex = /* glsl */ `
       g += 0.15 + 1.5 * exp(-pow((t - head) * 10.0, 2.0));
     } else if (tag(s.w, 3.0)) g += 0.6 + 0.4 * sin(uTime * 3.0 + s.x * 5.0);
     return s.xyz;
-  }
-  // 10 stream: a column of data flowing down through five glowing stage nodes
-  vec3 shape10(vec4 s, inout float g) {
-    vec3 p = s.xyz;
-    if (tag(s.w, 1.0)) {
-      p.y = -2.8 + mod(p.y + 2.8 - uTime * 0.55, 5.6);
-      g += 0.15;
-    } else if (tag(s.w, 2.0)) {
-      p.y = -2.8 + mod(p.y + 2.8 - uTime * 0.9, 5.6);
-      g += 0.75;
-    } else if (tag(s.w, 3.0)) {
-      p.x += sin(uTime * 0.8 + p.y * 1.4) * 0.03;
-      g += 0.4 + 0.45 * sin(uTime * 1.6 + p.y * 3.0);
-    }
-    return p;
   }
 
   void main() {
@@ -463,7 +446,6 @@ export class ParticleField {
     gsap.fromTo(this.material.uniforms.uTurb, { value: amount * 2.2 }, { value: 0, duration: 2.2, ease: 'expo.out' })
   }
 
-
   private loop = () => {
     if (!this.running) return
     this.raf = requestAnimationFrame(this.loop)
@@ -485,7 +467,6 @@ export class ParticleField {
     u.uTurb.value += (Math.max(vel * 0.9, this.chargeLevel * 1.3) - u.uTurb.value) * (this.chargeLevel > 0 ? 0.12 : 0.05)
     const level = audio.level()
     u.uAudio.value += (level * 0.9 - u.uAudio.value) * 0.15
-
 
     // Framing per shape: some spin slowly, others turn to face you and sway.
     const cfg = CONFIG[this.current]

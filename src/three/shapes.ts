@@ -555,13 +555,4 @@ export function globe(n: number) {
   })
 }
 
-/** 10 haze: a faint far-away dust field — Ship & watch brings its own three.js scene */
-function pipeline(n: number): Float32Array {
-  return build(n, (put) => {
-    const dir = new THREE.Vector3(gauss(), gauss() * 0.6, gauss()).normalize()
-    const r = 5.5 + Math.random() * 5
-    put(dir.x * r, dir.y * r, dir.z * r)
-  })
-}
-
-export const BUILDERS = [galaxy, dna, road, city, book, stack, neural, tree, mountains, globe, pipeline]
+export const BUILDERS = [galaxy, dna, road, city, book, stack, neural, tree, mountains, globe]
