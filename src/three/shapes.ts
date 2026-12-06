@@ -555,30 +555,23 @@ export function globe(n: number) {
   })
 }
 
-/** 10 pipeline: five stations on a line; as you scroll they merge into one glowing system (Ship & watch) */
+/** 10 stream: data flowing down through five stage nodes (Ship & watch) */
 function pipeline(n: number): Float32Array {
   return build(n, (put, i) => {
     const k = i / n
-    if (k < 0.16) {
-      // station shells: rings of particles around five nodes on the line
+    if (k < 0.52) {
+      // the stream core: a thin falling column
+      put(gauss() * 0.05, rand(-2.8, 2.8), gauss() * 0.05, 1)
+    } else if (k < 0.72) {
+      // brighter packets riding the stream
+      put(gauss() * 0.03, rand(-2.8, 2.8), gauss() * 0.03, 2)
+    } else if (k < 0.88) {
+      // five stage nodes along the column, one per stage
       const st = Math.floor(Math.random() * 5)
-      const a = Math.random() * Math.PI * 2
-      const r = 0.3 + Math.random() * 0.06
-      put((st - 2) * 1.5 + Math.cos(a) * r, Math.sin(a) * r, gauss() * 0.1, 2)
-    } else if (k < 0.4) {
-      // conveyor: a tight stream running the length of the line
-      put(rand(-3.6, 3.6), gauss() * 0.03, gauss() * 0.03, 1)
-    } else if (k < 0.52) {
-      // connector links: x = t along the line, y = halo radius, z = height jitter;
-      // they start as the line between stations and end as a halo around the merged core
-      put(Math.random(), 0.8 + Math.random() * 0.45, gauss() * 0.3, 4)
-    } else if (k < 0.64) {
-      // status motes rising off the stations
-      const st = Math.floor(Math.random() * 5)
-      put((st - 2) * 1.5 + gauss() * 0.06, rand(0.15, 1.6), gauss() * 0.06, 3)
+      put(gauss() * 0.12, 2.1 - st * 1.05 + gauss() * 0.08, gauss() * 0.12, 3)
     } else {
-      // dust drifting around the line
-      put(rand(-4.2, 4.2), gauss() * 0.45 + 0.2, gauss() * 0.8)
+      // faint ambient dust
+      put(gauss() * 0.9, rand(-3, 3), gauss() * 0.6)
     }
   })
 }
