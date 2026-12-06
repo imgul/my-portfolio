@@ -275,51 +275,52 @@ export const stack: SkillGroup[] = [
 
 export type PipeStage = {
   id: string
-  short: string
+  /** the computer part this stage mounts, shown as the label */
+  part: string
   title: string
   lead: string
   tools: string[]
 }
 
 /**
- * The shipping lifecycle: one layer of the 3D anatomy stack in Pipeline.tsx.
- * Keep it to five stages and four tools each; the stack, the sticky indicator
- * and the layer labels assume it.
+ * The shipping lifecycle: one computer part of the 3D build in Pipeline.tsx.
+ * Keep it to five stages and four tools each; the parts, the sticky indicator
+ * and the labels assume it.
  */
 export const pipeline: PipeStage[] = [
   {
     id: 'build',
-    short: 'Build',
+    part: 'Motherboard',
     title: 'Full stack development',
-    lead: 'The product itself: schema, API, interface.',
+    lead: 'Everything connects here: schema, API, interface.',
     tools: ['Laravel', 'React', 'MySQL', 'REST APIs'],
   },
   {
     id: 'think',
-    short: 'Think',
+    part: 'CPU',
     title: 'AI engineering',
-    lead: 'LLMs wired in like any other dependency: versioned and measured.',
+    lead: 'The brain. Prompts versioned, outputs measured.',
     tools: ['OpenAI API', 'Flask', 'Evals', 'Streaming'],
   },
   {
     id: 'orchestrate',
-    short: 'Orchestrate',
+    part: 'Memory',
     title: 'RAG & agentic workflows',
-    lead: 'Retrieval over real documents. Agents that call real tools.',
+    lead: 'Context on tap. Agents running in parallel.',
     tools: ['RAG', 'Vector search', 'Multi-agent', 'Human-in-the-loop'],
   },
   {
     id: 'ship',
-    short: 'Ship',
+    part: 'Storage',
     title: 'DevOps',
-    lead: 'Deploys should be boring.',
+    lead: 'Images built once, shipped anywhere.',
     tools: ['Docker', 'GitHub Actions', 'Nginx', 'Vercel'],
   },
   {
     id: 'watch',
-    short: 'Watch',
+    part: 'Cooling',
     title: 'After the deploy',
-    lead: 'Metrics, logs, traces, analytics. Every incident feeds the next build.',
+    lead: 'Fans spin with the load. Every incident feeds the next build.',
     tools: ['Prometheus', 'Grafana', 'Loki', 'Sentry'],
   },
 ]

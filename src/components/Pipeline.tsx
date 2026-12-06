@@ -6,15 +6,23 @@ import { scrollTo, prefersReducedMotion } from '../lib/scroll'
 import { fx } from '../lib/feedback'
 import { pipeline } from '../data/content'
 
-const GAP = 64 // resting distance between layers (px, along the scene normal)
-/** Layer tints, foundation (blue) → live edge (accent). */
+/** Landing height of each part above the board (px, along the scene normal). */
+const HEIGHTS = [0, 18, 12, 10, 40]
+const STEP = 0.15
+const DUR = 0.3
+/** Part tints, board (blue) → fans (accent). */
 const TINTS = ['#5b8cff', '#3dd6ff', '#7ce8b0', '#b8ff7a', '#c6ff3d']
+/** Per-part scene class (geometry lives in styles.css). */
+const PART_CLASS = ['pipe__mobo', 'pipe__cpu', 'pipe__ram', 'pipe__ssd', 'pipe__fan']
 
 /**
- * The anatomy of my system, in 3D: five glass layers stack together as you
- * scroll (schema → AI → agents → DevOps → post-deploy). Hover a slab or tap a
- * label to jump; the sticky indicator flips with the layer being placed.
- * With prefers-reduced-motion the stack simply stands assembled.
+ * A computer builds itself from parts as you scroll: motherboard (full stack)
+ * → CPU (AI) → memory (RAG & agents) → storage (DevOps) → cooling fans
+ * (post-deploy). Everything renders flat in a real CSS-3D scene, so the
+ * isometric look comes from the scene tilt and the pointer keeps it alive.
+ * The fan spins up when the last part mounts and races while the system is
+ * live. Hover a part or tap a label to jump; prefers-reduced-motion gets the
+ * finished machine standing still.
  */
 export default function Pipeline() {
   const entered = useStore((s) => s.entered)
@@ -29,7 +37,7 @@ export default function Pipeline() {
     if (!entered) return
     const ctx = gsap.context(() => {
       const stackEl = root.current!.querySelector<HTMLElement>('.pipe__stack3d')!
-      const slabs = gsap.utils.toArray<HTMLElement>('.pipe__slab')
+      const parts = gsap.utils.toArray<HTMLElement>('.pipe__part')
       const tags = Array.from(root.current!.querySelectorAll<HTMLElement>('.pipe__tag'))
       let last = -1
 
@@ -52,30 +60,26 @@ export default function Pipeline() {
       })
 
       if (!reduced) {
-        // start exploded: faces hidden, slabs floating far above their slot
-        slabs.forEach((slab, i) => {
-          gsap.set(slab, { z: i * GAP + 240 })
-          const faces = slab.querySelectorAll<HTMLElement>('.pipe__slab-glass, .pipe__slab-edge')
-          gsap.set(faces, { opacity: 0 })
-        })
+        // all parts start floating far above the desk
+        parts.forEach((p) => gsap.set(p, { z: 300, opacity: 0, scale: 0.9 }))
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: stackEl,
-            start: 'top 82%',
-            end: 'center 45%',
+            start: 'top 85%',
+            end: 'center 48%',
             scrub: 0.6,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              setLayer(Math.min(pipeline.length - 1, Math.floor(self.progress * pipeline.length)))
-              root.current!.classList.toggle('pipe--live', self.progress > 0.96)
+              const p = self.progress
+              parts.forEach((part, i) => part.classList.toggle('is-mounted', p >= (i * STEP + DUR) / 0.9))
+              setLayer(Math.min(pipeline.length - 1, Math.floor(p * pipeline.length)))
+              root.current!.classList.toggle('pipe--live', p > 0.96)
             },
           },
         })
-        slabs.forEach((slab, i) => {
-          const faces = slab.querySelectorAll<HTMLElement>('.pipe__slab-glass, .pipe__slab-edge')
-          tl.to(slab, { z: i * GAP, duration: 0.3, ease: 'power2.out' }, i * 0.15)
-          tl.to(faces, { opacity: 1, duration: 0.22, ease: 'power1.out' }, i * 0.15)
+        parts.forEach((part, i) => {
+          tl.to(part, { z: HEIGHTS[i], opacity: 1, scale: 1, duration: DUR, ease: 'power2.out' }, i * STEP)
         })
         st.current = tl.scrollTrigger ?? null
 
@@ -93,22 +97,24 @@ export default function Pipeline() {
             rx(61)
             rz(-44)
           }
-          stackEl.addEventListener('pointermove', onMove)
-          stackEl.addEventListener('pointerleave', onLeave)
+          el.addEventListener('pointermove', onMove)
+          el.addEventListener('pointerleave', onLeave)
           return () => {
-            stackEl.removeEventListener('pointermove', onMove)
-            stackEl.removeEventListener('pointerleave', onLeave)
+            el.removeEventListener('pointermove', onMove)
+            el.removeEventListener('pointerleave', onLeave)
           }
         }
       } else {
+        parts.forEach((p) => p.classList.add('is-mounted'))
         setLayer(pipeline.length - 1)
         tags.forEach((t) => t.classList.add('is-passed'))
+        root.current!.classList.add('pipe--live')
       }
     }, root)
     return () => ctx.revert()
   }, [entered])
 
-  /** Scroll to the point where layer i has just landed. */
+  /** Scroll to the point where part i has just mounted. */
   const jump = (i: number) => {
     fx.click()
     const t = st.current
@@ -116,9 +122,16 @@ export default function Pipeline() {
       scrollTo(root.current!.querySelector<HTMLElement>('.pipe__stack3d')!)
       return
     }
-    const p = Math.min(1, (i * 0.15 + 0.3) / 0.9)
-    scrollTo(t.start + p * (t.end - t.start))
+    scrollTo(t.start + ((i * STEP + DUR) / 0.9) * (t.end - t.start))
   }
+
+  const partProps = (i: number) => ({
+    className: `pipe__part ${PART_CLASS[i]}`,
+    style: { ['--z' as string]: `${HEIGHTS[i]}px`, ['--tint' as string]: TINTS[i] } as React.CSSProperties,
+    onPointerEnter: () => fx.hover(),
+    onClick: () => jump(i),
+    'data-cursor': 'Build',
+  })
 
   return (
     <section className="pipe" ref={root} data-shape="10" data-index="6" id="pipeline">
@@ -127,10 +140,10 @@ export default function Pipeline() {
           <span>(06)</span> Ship &amp; watch
         </p>
         <h2 className="display" data-reveal>
-          Anatomy of <em>my system.</em>
+          Built like a <em>machine.</em>
         </h2>
         <p className="section-lead" data-reveal>
-          Five layers, stacked in the order I build them. Scroll and it assembles; tap a layer to jump.
+          Every product I ship assembles the same way: five parts, mounted in order, ending with the fans doing their quiet work. Scroll to build it.
         </p>
       </header>
 
@@ -138,8 +151,9 @@ export default function Pipeline() {
         <aside className="pipe__aside" data-reveal>
           <div className="pipe__now" key={active}>
             <span className="pipe__now-num">{String(active + 1).padStart(2, '0')}</span>
-            <span className="pipe__now-name">{pipeline[active].short}</span>
-            <span className="pipe__now-live mono">● live</span>
+            <span className="pipe__now-name">{pipeline[active].part}</span>
+            <span className="pipe__now-title">{pipeline[active].title}</span>
+            <span className="pipe__now-live mono">● system live</span>
             <p className="pipe__now-lead">{pipeline[active].lead}</p>
           </div>
           <div className="pipe__meter">
@@ -150,7 +164,7 @@ export default function Pipeline() {
                 onClick={() => jump(i)}
                 onMouseEnter={fx.hover}
                 data-cursor="Jump"
-                aria-label={`Layer ${i + 1}: ${s.title}`}
+                aria-label={`Part ${i + 1}: ${s.title}`}
               />
             ))}
           </div>
@@ -158,23 +172,49 @@ export default function Pipeline() {
 
         <div className="pipe__stack3d">
           <div className="pipe__scene" ref={scene} aria-hidden="true">
-            {pipeline.map((s, i) => (
-              <div
-                key={s.id}
-                className="pipe__slab"
-                style={{ ['--z' as string]: `${i * GAP}px`, ['--tint' as string]: TINTS[i] }}
-                onPointerEnter={() => fx.hover()}
-                onClick={() => jump(i)}
-                data-cursor="Jump"
-              >
-                <div className="pipe__slab-in">
-                  <span className="pipe__slab-edge" />
-                  <span className="pipe__slab-glass">
-                    <b>{String(i + 1).padStart(2, '0')}</b>
-                  </span>
-                </div>
+            <div {...partProps(0)}>
+              <div className="pipe__part-in">
+                <span className="mb-io" />
+                <i className="mb-trace tr-a" />
+                <i className="mb-trace tr-b" />
+                <i className="mb-trace tr-c" />
+                <span className="mb-chipset" />
+                <span className="mb-socket" />
+                <span className="mb-slot mb-slot--a" />
+                <span className="mb-slot mb-slot--b" />
+                <span className="mb-m2" />
+                <i className="mb-screw s-a" />
+                <i className="mb-screw s-b" />
+                <i className="mb-screw s-c" />
+                <i className="mb-screw s-d" />
               </div>
-            ))}
+            </div>
+            <div {...partProps(1)}>
+              <div className="pipe__part-in">
+                <span className="cpu-die" />
+                <span className="cpu-dot" />
+              </div>
+            </div>
+            <div {...partProps(2)}>
+              <div className="pipe__part-in">
+                <span className="ram-stick" />
+                <span className="ram-stick stick-b" />
+              </div>
+            </div>
+            <div {...partProps(3)}>
+              <div className="pipe__part-in">
+                <span className="ssd-stick">
+                  <span className="ssd-chip" />
+                </span>
+              </div>
+            </div>
+            <div {...partProps(4)}>
+              <div className="pipe__part-in">
+                <span className="fan-blades" />
+                <span className="fan-ring" />
+                <span className="fan-hub" />
+              </div>
+            </div>
           </div>
           <span className="pipe__ground" aria-hidden="true" />
         </div>
@@ -188,10 +228,10 @@ export default function Pipeline() {
                 onClick={() => jump(i)}
                 onMouseEnter={fx.hover}
                 data-cursor="Jump"
-                aria-label={`Layer ${i + 1}: ${s.title}`}
+                aria-label={`Part ${i + 1}: ${s.title}`}
               >
                 <span className="pipe__tag-num mono">{String(i + 1).padStart(2, '0')}</span>
-                <span className="pipe__tag-name">{s.short}</span>
+                <span className="pipe__tag-name">{s.part}</span>
                 <span className="pipe__tag-tools mono">{s.tools.join(' · ')}</span>
               </button>
             </li>

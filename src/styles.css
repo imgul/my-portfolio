@@ -1806,6 +1806,14 @@ section {
   font-size: 16px;
   color: var(--fg);
 }
+.pipe__now-title {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-family: var(--mono);
+  opacity: 0.85;
+}
 .pipe__now-lead {
   color: var(--muted);
   font-size: 13.5px;
@@ -1869,10 +1877,10 @@ section {
   border-color: var(--accent);
   box-shadow: 0 0 10px rgba(198, 255, 61, 0.55);
 }
-/* --- the 3D stack --- */
+/* --- the machine, built from parts --- */
 .pipe__stack3d {
   position: relative;
-  height: clamp(430px, 58vh, 580px);
+  height: clamp(430px, 56vh, 560px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1881,75 +1889,293 @@ section {
 }
 .pipe__scene {
   position: relative;
-  width: 290px;
-  height: 290px;
+  width: 300px;
+  height: 300px;
   transform-style: preserve-3d;
   transform: rotateX(61deg) rotateZ(-44deg);
   will-change: transform;
 }
-.pipe__slab {
+.pipe__part {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 280px;
-  height: 280px;
-  margin: -140px 0 0 -140px;
   transform: translateZ(var(--z, 0px));
   transform-style: preserve-3d;
   cursor: pointer;
 }
-.pipe__slab-in {
-  position: absolute;
-  inset: 0;
+.pipe__part-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.45s var(--ease);
+  transition: transform 0.45s var(--ease), filter 0.45s;
 }
-.pipe__slab:hover .pipe__slab-in {
-  transform: translateZ(26px);
+.pipe__part:hover .pipe__part-in {
+  transform: translateZ(16px);
+  filter: brightness(1.15);
 }
-.pipe__slab-glass,
-.pipe__slab-edge {
+/* the board: a dark PCB with a faint circuit grid */
+.pipe__mobo {
+  inset: 20px;
+}
+.pipe__mobo .pipe__part-in {
   position: absolute;
   inset: 0;
-  border-radius: 26px;
-}
-.pipe__slab-edge {
-  transform: translateZ(-18px);
-  background: rgba(7, 9, 13, 0.94);
-  border: 1px solid color-mix(in srgb, var(--tint) 22%, rgba(255, 255, 255, 0.07));
-}
-.pipe__slab-glass {
-  display: grid;
-  place-items: center;
+  border-radius: 16px;
   background:
-    radial-gradient(120% 120% at 20% 20%, color-mix(in srgb, var(--tint) 20%, transparent), transparent 55%),
-    linear-gradient(160deg, rgba(18, 20, 28, 0.82), rgba(9, 10, 15, 0.86));
-  border: 1px solid color-mix(in srgb, var(--tint) 38%, rgba(255, 255, 255, 0.1));
-  transition: border-color 0.35s, box-shadow 0.35s;
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--tint) 6%, transparent) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--tint) 6%, transparent) 0 1px, transparent 1px 16px),
+    linear-gradient(160deg, #10151c, #090d12);
+  border: 1px solid color-mix(in srgb, var(--tint) 30%, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 0 0 6px rgba(9, 12, 16, 0.65), 0 24px 60px rgba(0, 0, 0, 0.45);
 }
-.pipe__slab:hover .pipe__slab-glass {
-  border-color: var(--tint);
-  box-shadow: 0 0 44px color-mix(in srgb, var(--tint) 30%, transparent);
+.pipe__mobo.is-mounted .pipe__part-in {
+  border-color: color-mix(in srgb, var(--tint) 45%, rgba(255, 255, 255, 0.1));
 }
-.pipe__slab-glass b {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 112px;
-  letter-spacing: -0.05em;
-  color: color-mix(in srgb, var(--tint) 13%, transparent);
-  user-select: none;
+/* traces between the components */
+.mb-trace {
+  position: absolute;
+  background: color-mix(in srgb, var(--tint) 22%, transparent);
 }
-.pipe__ground {
+.tr-a {
+  left: 124px;
+  top: 105px;
+  width: 98px;
+  height: 2px;
+}
+.tr-b {
+  left: 87px;
+  top: 144px;
+  width: 2px;
+  height: 44px;
+}
+.tr-c {
+  left: 140px;
+  top: 216px;
+  width: 42px;
+  height: 2px;
+}
+.mb-socket {
+  position: absolute;
+  left: 48px;
+  top: 48px;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, var(--tint) 55%, transparent);
+  background: rgba(0, 0, 0, 0.38);
+}
+.mb-chipset {
+  position: absolute;
+  left: 180px;
+  top: 198px;
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background: linear-gradient(150deg, #18202a, #0b0f14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.mb-io {
+  position: absolute;
+  left: -6px;
+  top: 56px;
+  width: 10px;
+  height: 72px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(180deg, #1d232b 0 8px, #0b0f13 8px 12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.mb-slot {
+  position: absolute;
+  top: 36px;
+  width: 10px;
+  height: 118px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #171c22, #0a0e12);
+  border: 1px solid color-mix(in srgb, var(--tint) 30%, rgba(255, 255, 255, 0.1));
+}
+.mb-slot--a {
+  left: 220px;
+}
+.mb-slot--b {
+  left: 232px;
+}
+.mb-m2 {
+  position: absolute;
+  left: 36px;
+  top: 186px;
+  width: 96px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #131920, #0a0e12);
+  border: 1px solid color-mix(in srgb, var(--tint) 30%, rgba(255, 255, 255, 0.1));
+}
+.mb-screw {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2a313a, #0b0f13 70%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.s-a { left: 10px; top: 10px; }
+.s-b { right: 10px; top: 10px; }
+.s-c { left: 10px; bottom: 10px; }
+.s-d { right: 10px; bottom: 10px; }
+/* cpu: silver substrate, glowing die */
+.pipe__cpu {
+  left: 73px;
+  top: 73px;
+  width: 54px;
+  height: 54px;
+}
+.pipe__cpu .pipe__part-in {
+  border-radius: 6px;
+  background: linear-gradient(140deg, #2b3340, #12171d);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.cpu-die {
+  position: absolute;
+  inset: 15px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 80%, #fff), color-mix(in srgb, var(--tint) 35%, transparent));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tint) 45%, transparent);
+}
+.pipe--live .cpu-die {
+  animation: diepulse 2.2s ease-in-out infinite;
+}
+@keyframes diepulse {
+  50% { box-shadow: 0 0 26px color-mix(in srgb, var(--tint) 75%, transparent); }
+}
+.cpu-dot {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tint) 70%, transparent);
+}
+/* memory: two sticks seated in their slots, gold contacts forward */
+.pipe__ram {
+  left: 239px;
+  top: 56px;
+  width: 26px;
+  height: 118px;
+}
+.ram-stick {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 114px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #1a2129, #0c1014);
+  border: 1px solid color-mix(in srgb, var(--tint) 40%, rgba(255, 255, 255, 0.12));
+}
+.ram-stick:first-child {
+  left: 1px;
+}
+.ram-stick.stick-b {
+  left: 13px;
+}
+.ram-stick::before {
+  content: '';
+  position: absolute;
+  inset: 4px 1px 12px 1px;
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--tint) 34%, transparent) 0 7px, transparent 7px 14px);
+}
+.ram-stick::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -2px;
+  height: 4px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #8a6b2f, #e0c268, #8a6b2f);
+}
+/* storage: an m.2 stick seated in its slot */
+.pipe__ssd {
+  left: 58px;
+  top: 200px;
+  width: 84px;
+  height: 22px;
+}
+.ssd-stick {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 84px;
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #161c23, #0b0f13);
+  border: 1px solid color-mix(in srgb, var(--tint) 45%, rgba(255, 255, 255, 0.12));
+}
+.ssd-chip {
+  position: absolute;
+  left: 8px;
+  top: 1.5px;
+  width: 14px;
+  height: 5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--tint) 55%, transparent);
+}
+.ssd-stick::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 1px;
+  width: 18px;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, #d8b95c 0 2px, #131920 2px 4px);
+  opacity: 0.8;
+}
+/* cooling: a fan that spins up when mounted and races when live */
+.pipe__fan {
+  left: 124px;
+  top: 50px;
+  width: 116px;
+  height: 116px;
+}
+.fan-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--tint) 50%, rgba(255, 255, 255, 0.12));
+  background:
+    radial-gradient(circle, rgba(9, 12, 16, 0.5) 58%, rgba(9, 12, 16, 0.15) 70%, transparent 75%);
+}
+.fan-blades {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--tint) 40%, transparent) 0deg 24deg,
+    color-mix(in srgb, var(--tint) 12%, transparent) 24deg 45deg
+  );
+  animation: fanspin 3s linear infinite;
+  animation-play-state: paused;
+}
+.pipe__fan.is-mounted .fan-blades {
+  animation-play-state: running;
+}
+.pipe--live .fan-blades {
+  animation-duration: 0.9s;
+}
+@keyframes fanspin {
+  to { transform: rotate(360deg); }
+}
+.fan-hub {
   position: absolute;
   left: 50%;
-  bottom: 4%;
-  width: 62%;
-  height: 46px;
-  transform: translateX(-50%);
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
   border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.55), transparent 70%);
-  filter: blur(6px);
+  background: radial-gradient(circle at 35% 35%, #232b34, #0b0f13 70%);
+  border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent);
 }
+
 /* --- layer labels: number + name + tools, tinted per layer --- */
 .pipe__tags {
   display: flex;
@@ -2817,8 +3043,10 @@ section {
     margin-top: 12px;
   }
   .pipe__stack3d {
-    height: 400px;
-    transform: scale(0.78);
+    height: 380px;
+  }
+  .pipe__scene {
+    transform: rotateX(61deg) rotateZ(-44deg) scale(0.72);
   }
   .pipe__tag {
     padding: 10px 12px;
