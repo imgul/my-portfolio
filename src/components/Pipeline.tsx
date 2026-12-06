@@ -51,8 +51,11 @@ export default function Pipeline() {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: '.pipe__stack3d',
-          start: 'top 85%',
-          end: 'center 48%',
+          // the canvas is clearly in view across this whole window, so every
+          // part drop happens on screen (the old 85% start let parts 1-2 land
+          // before the canvas had properly entered)
+          start: 'top 62%',
+          end: 'center 45%',
           scrub: 0.6,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
