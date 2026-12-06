@@ -10,8 +10,8 @@
  *  3 Ventures   city       "City Lights"     minimalist marimba cell, F lydian
  *  4 Notes      book       "Pages"           solo felt piano, rubato
  *  5 Stack      layers     "Clockwork"       two kalimbas in 4-against-3, E minor
- *  6 Toolkit    boxes      "Workbench"       a plucked pulse sorting tools, a mallet
- *                                            melody through the chord, C major
+ *  6 Levels     ladder     "Level Up"        a plucked pulse collecting skills, a
+ *                                            mallet melody through the chord, C major
  *  7 Agents     neural net "Many Minds"      three voices (bell, kalimba, piano) looping
  *                                            phrases of different lengths, D dorian
  *  8 Learning   tree       "Study Hall"      Bach-style prelude on piano + cello (classic study music)
@@ -482,7 +482,7 @@ const PIECES: { title: string; make: (env: Env) => Piece }[] = [
   { title: 'City Lights', make: cityLights },
   { title: 'Pages', make: pages },
   { title: 'Clockwork', make: clockwork },
-  { title: 'Workbench', make: workbench },
+  { title: 'Level Up', make: workbench },
   { title: 'Many Minds', make: manyMinds },
   { title: 'Study Hall', make: studyHall },
   { title: 'Margalla Trail', make: trail },

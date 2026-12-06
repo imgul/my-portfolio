@@ -31,6 +31,8 @@ const ICONS = [
   ['sass', 'SASS', 'siSass'],
   ['html5', 'HTML5', 'siHtml5'],
   ['jquery', 'jQuery', 'siJquery'],
+  ['css', 'CSS', 'siCss'],
+  ['bootstrap', 'Bootstrap', 'siBootstrap'],
   // 03 ai
   ['rag', 'RAG', [['M5 2.5h8.5L18 7v4.3h-2V8.1l-3.1-3.1H7v14h5.5v2H5z', 'M15.5 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z', 'M18.6 17.8l2.9 2.9-1.6 1.6-2.9-2.9z'], '#c46bff']],
   ['agents', 'Agentic AI', [['M5 4.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM19 4.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM12 15.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z', 'M6.2 7.6l4.7 8.5 1.9-1-4.7-8.5zM17.8 7.6l-4.7 8.5-1.9-1 4.7-8.5z'], '#3dd6ff']],
@@ -51,6 +53,12 @@ const ICONS = [
   ['azure', 'Azure', { mono: 'AZ', color: '#0078D4' }],
   ['git', 'Git', 'siGit'],
   ['vercel', 'Vercel', 'siVercel'],
+  ['prometheus', 'Prometheus', 'siPrometheus'],
+  ['grafana', 'Grafana', 'siGrafana'],
+  ['sentry', 'Sentry', 'siSentry'],
+  ['loki', 'Loki', [['M4 4h16v3.5H4z', 'M4 10.25h16v3.5H4z', 'M4 16.5h16V20H4z', 'M6.5 4v16', 'M17.5 4v16'], '#FCC624']],
+  ['analytics', 'Analytics', [['M3 20h18v2H3z', 'M5 20V10h3v10z', 'M10.5 20V4h3v16z', 'M16 20v-7h3v7z'], '#7ce8b0']],
+  ['insights', 'Insights', [['M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.1V18h6v-1.2c0-.8.3-1.6 1-2.1A7 7 0 0 0 12 2z', 'M9.5 20h5v1.5a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5z'], '#ffc93d']],
   // 06 craft
   ['sysdesign', 'System Design', { mono: 'SD', color: '#c6ff3d' }],
   ['patterns', 'Design Patterns', { mono: 'DP', color: '#c6ff3d' }],

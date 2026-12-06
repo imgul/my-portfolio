@@ -274,18 +274,35 @@ export const stack: SkillGroup[] = [
 ]
 
 export type StackTool = { name: string; logo: string }
-export type StackStep = { id: string; group: string; line: string; tint: string; tools: StackTool[] }
+export type Level = { id: string; role: string; group: string; line: string; tint: string; tools: StackTool[] }
 
 /**
- * The toolkit, box by box: each step of StackFlow.tsx assembles one box of
- * tools. `logo` is a key in TECH_LOGOS (src/data/logos.ts). Keep the six
- * groups; the tints and the copy assume them.
+ * The career ladder for StackLevels.tsx: each level's skills fly in group by
+ * group, then the role title stamps in. Keep it to six levels; the XP bar,
+ * the pips and the rail assume it. `logo` is a key in TECH_LOGOS
+ * (src/data/logos.ts).
  */
-export const stackSteps: StackStep[] = [
+export const levels: Level[] = [
+  {
+    id: 'frontend',
+    role: 'Frontend Developer',
+    group: 'Frontend',
+    line: 'First: make it look right and feel right.',
+    tint: '#3dd6ff',
+    tools: [
+      { name: 'HTML5', logo: 'html5' },
+      { name: 'CSS', logo: 'css' },
+      { name: 'JavaScript', logo: 'javascript' },
+      { name: 'React', logo: 'react' },
+      { name: 'Tailwind', logo: 'tailwind' },
+      { name: 'Bootstrap', logo: 'bootstrap' },
+    ],
+  },
   {
     id: 'backend',
+    role: 'Backend Developer',
     group: 'Backend',
-    line: 'Where the logic lives.',
+    line: 'Then: make it actually work and persist.',
     tint: '#5b8cff',
     tools: [
       { name: 'PHP', logo: 'php' },
@@ -299,25 +316,25 @@ export const stackSteps: StackStep[] = [
     ],
   },
   {
-    id: 'frontend',
-    group: 'Frontend',
-    line: 'What people touch.',
-    tint: '#3dd6ff',
+    id: 'fullstack',
+    role: 'Full Stack Developer',
+    group: 'Full stack',
+    line: 'Put both together, ship whole products.',
+    tint: '#7ce8b0',
     tools: [
-      { name: 'JavaScript', logo: 'javascript' },
-      { name: 'React', logo: 'react' },
       { name: 'Next.js', logo: 'nextjs' },
       { name: 'Vue', logo: 'vue' },
-      { name: 'Tailwind', logo: 'tailwind' },
-      { name: 'SASS', logo: 'sass' },
-      { name: 'HTML5', logo: 'html5' },
       { name: 'jQuery', logo: 'jquery' },
+      { name: 'MySQL', logo: 'mysql' },
+      { name: 'MongoDB', logo: 'mongodb' },
+      { name: 'Supabase', logo: 'supabase' },
     ],
   },
   {
     id: 'ai',
+    role: 'AI Engineer',
     group: 'AI',
-    line: 'The new plumbing.',
+    line: 'Give the products a brain. Then measure it.',
     tint: '#c46bff',
     tools: [
       { name: 'RAG', logo: 'rag' },
@@ -329,20 +346,10 @@ export const stackSteps: StackStep[] = [
     ],
   },
   {
-    id: 'data',
-    group: 'Data',
-    line: 'Where everything lands.',
-    tint: '#7ce8b0',
-    tools: [
-      { name: 'MySQL', logo: 'mysql' },
-      { name: 'MongoDB', logo: 'mongodb' },
-      { name: 'Supabase', logo: 'supabase' },
-    ],
-  },
-  {
-    id: 'ops',
-    group: 'Ops',
-    line: 'How it ships.',
+    id: 'devops',
+    role: 'DevOps Engineer',
+    group: 'Deployment',
+    line: 'Get it onto real machines, repeatably.',
     tint: '#b8ff7a',
     tools: [
       { name: 'Docker', logo: 'docker' },
@@ -356,17 +363,18 @@ export const stackSteps: StackStep[] = [
     ],
   },
   {
-    id: 'craft',
-    group: 'Craft',
-    line: 'How it stays good.',
+    id: 'sre',
+    role: 'Site Reliability Engineer',
+    group: 'Monitoring',
+    line: 'Watch it live. Every incident feeds the next build.',
     tint: '#c6ff3d',
     tools: [
-      { name: 'System Design', logo: 'sysdesign' },
-      { name: 'Design Patterns', logo: 'patterns' },
-      { name: 'OOP · SOLID', logo: 'oop' },
-      { name: 'Shopify', logo: 'shopify' },
-      { name: 'Mentoring', logo: 'mentoring' },
-      { name: 'Product', logo: 'product' },
+      { name: 'Prometheus', logo: 'prometheus' },
+      { name: 'Grafana', logo: 'grafana' },
+      { name: 'Loki', logo: 'loki' },
+      { name: 'Sentry', logo: 'sentry' },
+      { name: 'Analytics', logo: 'analytics' },
+      { name: 'Insights', logo: 'insights' },
     ],
   },
 ]
@@ -459,4 +467,4 @@ export const languages = [
   { name: 'Urdu', level: 'Native' },
 ]
 
-export const SECTIONS = ['Intro', 'Manifesto', 'Journey', 'Ventures', 'Notes', 'Stack', 'Toolkit', 'Agents', 'Learning', 'Beyond', 'Contact']
+export const SECTIONS = ['Intro', 'Manifesto', 'Journey', 'Ventures', 'Notes', 'Stack', 'Levels', 'Agents', 'Learning', 'Beyond', 'Contact']
