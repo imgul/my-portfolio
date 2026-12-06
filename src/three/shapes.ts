@@ -555,24 +555,12 @@ export function globe(n: number) {
   })
 }
 
-/** 10 stream: data flowing down through five stage nodes (Ship & watch) */
+/** 10 haze: a faint far-away dust field — Ship & watch brings its own three.js scene */
 function pipeline(n: number): Float32Array {
-  return build(n, (put, i) => {
-    const k = i / n
-    if (k < 0.52) {
-      // the stream core: a thin falling column
-      put(gauss() * 0.05, rand(-2.8, 2.8), gauss() * 0.05, 1)
-    } else if (k < 0.72) {
-      // brighter packets riding the stream
-      put(gauss() * 0.03, rand(-2.8, 2.8), gauss() * 0.03, 2)
-    } else if (k < 0.88) {
-      // five stage nodes along the column, one per stage
-      const st = Math.floor(Math.random() * 5)
-      put(gauss() * 0.12, 2.1 - st * 1.05 + gauss() * 0.08, gauss() * 0.12, 3)
-    } else {
-      // faint ambient dust
-      put(gauss() * 0.9, rand(-3, 3), gauss() * 0.6)
-    }
+  return build(n, (put) => {
+    const dir = new THREE.Vector3(gauss(), gauss() * 0.6, gauss()).normalize()
+    const r = 5.5 + Math.random() * 5
+    put(dir.x * r, dir.y * r, dir.z * r)
   })
 }
 

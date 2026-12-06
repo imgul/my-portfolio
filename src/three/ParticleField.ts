@@ -8,13 +8,13 @@ import { BUILDERS, gauss } from './shapes'
  * A single GPU particle system that morphs between one shape per section:
  * 0 galaxy · 1 DNA · 2 winding road · 3 city of boxes · 4 open book · 5 layer stack
  * 6 neural network · 7 tree with roots · 8 Margalla Hills · 9 globe with arcs
- * · 10 a data stream flowing through five stage nodes (Ship & watch).
+ * · 10 a faint far-away haze (Ship & watch carries its own WebGL scene).
  * Shapes are built in ./shapes.ts. Morphing is a weighted crossfade (so jumping from
  * Intro to Contact goes straight there), and every shape has its own motion in the
  * vertex shader: orbiting stars, a spinning helix, flowing lane dashes, flickering
  * windows and traffic, a turning page, rising data packets, signals firing through
  * the network, swaying and falling leaves, a sparkle climbing the trail, pulses
- * flying along the globe arcs, a stream falling through its stage nodes. Mouse
+ * flying along the globe arcs. Mouse
  * repulsion, scroll turbulence and audio reactivity are layered on top.
  */
 
@@ -48,7 +48,7 @@ const CONFIG: ShapeConfig[] = [
   { pal: ['#ff9d5c', '#c6ff3d'], hc: 1, tilt: 0.08, spin: 0.08, opacity: 0.7, scale: 0.9, pos: [2.9, 0.2] }, // tree
   { pal: ['#7a8cff', '#ffb36b'], hc: 0.9, tilt: 0.16, spin: 0, face: { yaw: 0, sway: 0.18 }, opacity: 0.95, scale: 1, pos: [0.6, -0.25] }, // mountains
   { pal: ['#c6ff3d', '#5b8cff'], hc: 0, tilt: 0.42, spin: 0, face: { yaw: 0, sway: 0.45 }, opacity: 0.5, scale: 0.9, pos: [2.9, -0.4] }, // globe (behind contact copy)
-  { pal: ['#3dd6ff', '#c6ff3d'], hc: 0, tilt: 0.05, spin: 0, face: { yaw: 0.15, sway: 0.1 }, opacity: 0.55, scale: 0.95, pos: [3.0, 0] }, // stream
+  { pal: ['#3dd6ff', '#c6ff3d'], hc: 0, tilt: 0.1, spin: 0.01, opacity: 0.16, scale: 1.15, pos: [0.4, 0] }, // haze (Ship & watch has its own WebGL scene)
 ]
 
 const attrs = Array.from({ length: SHAPES }, (_, i) => `attribute vec4 aS${i};`).join('\n')
