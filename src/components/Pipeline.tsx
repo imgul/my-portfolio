@@ -4,19 +4,20 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useStore } from '../lib/store'
 import { scrollTo, prefersReducedMotion } from '../lib/scroll'
 import { fx } from '../lib/feedback'
-import { ASM, type PcBuild as PcBuildType } from '../three/PcBuild'
+import { ASM, type CarBuild as CarBuildType } from '../three/CarBuild'
 import { pipeline } from '../data/content'
 
 /** Part tints, board (blue) → fans (accent). Kept in sync with PcBuild. */
 const TINTS = ['#5b8cff', '#3dd6ff', '#7ce8b0', '#b8ff7a', '#c6ff3d']
 
 /**
- * A computer builds itself from parts in a real three.js scene: motherboard
- * (full stack) → CPU (AI) → memory (RAG & agents) → storage (DevOps) →
- * cooling fans (post-deploy). Scroll scrubs the assembly; the fan spins up
- * when mounted and races when the machine goes live. Parts are hoverable and
+ * A car builds itself from parts in a real three.js scene (src/three/
+ * CarBuild.ts): chassis (full stack) → engine (AI) → transmission (RAG &
+ * agents) → wheels (DevOps) → dashboard & lights (post-deploy). Scroll
+ * scrubs the assembly; when the car goes live its lights and gauges switch
+ * on and the frame rails carry a light wave. Parts are hoverable and
  * clickable (jumps to their mount point); the sticky indicator and labels
- * mirror what is on the desk. prefers-reduced-motion: the finished machine
+ * mirror what is in the scene. prefers-reduced-motion: the finished car
  * stands still, no scrub.
  */
 export default function Pipeline() {
@@ -24,7 +25,7 @@ export default function Pipeline() {
   const root = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const st = useRef<ScrollTrigger | null>(null)
-  const pc = useRef<PcBuildType | null>(null)
+  const pc = useRef<CarBuildType | null>(null)
   const pending = useRef({ progress: 0, running: true })
   const [active, setActive] = useState(0)
   const inView = useRef(false)
@@ -79,10 +80,10 @@ export default function Pipeline() {
 
     // the WebGL scene is decorative and sits behind the text: load it when idle
     const start = () => {
-      import('../three/PcBuild')
-        .then(({ PcBuild }) => {
+      import('../three/CarBuild')
+        .then(({ CarBuild }) => {
           if (cancelled || !canvas.current) return
-          pc.current = new PcBuild({
+          pc.current = new CarBuild({
             canvas: canvas.current,
             reduced,
             onHover: (i) => i !== null && fx.hover(),
@@ -92,7 +93,7 @@ export default function Pipeline() {
           pc.current.setLive(pending.current.progress > 0.96)
           pc.current.setRunning(pending.current.running)
         })
-        .catch((e) => console.warn('WebGL unavailable, showing the machine without 3D', e))
+        .catch((e) => console.warn('WebGL unavailable, showing the car without 3D', e))
     }
     const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void start(), { timeout: 800 }) : setTimeout(start, 250))
     idle()
@@ -174,7 +175,7 @@ export default function Pipeline() {
             className="pipe__gl"
             ref={canvas}
             role="img"
-            aria-label="A computer assembling itself from parts: motherboard, CPU, memory, storage and cooling fans"
+            aria-label="A car assembling itself from parts: chassis, engine, transmission, wheels and a dashboard that lights up"
           />
         </div>
 

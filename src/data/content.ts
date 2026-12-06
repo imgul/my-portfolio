@@ -283,44 +283,44 @@ export type PipeStage = {
 }
 
 /**
- * The shipping lifecycle: one computer part of the 3D build in Pipeline.tsx.
- * Keep it to five stages and four tools each; the parts, the sticky indicator
- * and the labels assume it.
+ * The shipping lifecycle: one car part of the 3D build in Pipeline.tsx.
+ * Keep it to five stages and four tools each; the parts, the sticky
+ * indicator and the labels assume it.
  */
 export const pipeline: PipeStage[] = [
   {
     id: 'build',
-    part: 'Motherboard',
+    part: 'Chassis',
     title: 'Full stack development',
-    lead: 'Everything connects here: schema, API, interface.',
+    lead: 'The structure everything bolts onto: schema, API, interface.',
     tools: ['Laravel', 'React', 'MySQL', 'REST APIs'],
   },
   {
     id: 'think',
-    part: 'CPU',
+    part: 'Engine',
     title: 'AI engineering',
-    lead: 'The brain. Prompts versioned, outputs measured.',
+    lead: 'The power unit. Prompts tuned like maps, outputs measured.',
     tools: ['OpenAI API', 'Flask', 'Evals', 'Streaming'],
   },
   {
     id: 'orchestrate',
-    part: 'Memory',
+    part: 'Transmission',
     title: 'RAG & agentic workflows',
-    lead: 'Context on tap. Agents running in parallel.',
+    lead: 'Power into motion. Agents that do real work in gear.',
     tools: ['RAG', 'Vector search', 'Multi-agent', 'Human-in-the-loop'],
   },
   {
     id: 'ship',
-    part: 'Storage',
+    part: 'Wheels',
     title: 'DevOps',
-    lead: 'Images built once, shipped anywhere.',
+    lead: 'Contact with the road: images built once, shipped anywhere.',
     tools: ['Docker', 'GitHub Actions', 'Nginx', 'Vercel'],
   },
   {
     id: 'watch',
-    part: 'Cooling',
+    part: 'Dashboard',
     title: 'After the deploy',
-    lead: 'Fans spin with the load. Every incident feeds the next build.',
+    lead: 'Gauges, lights and warning signals. Every incident feeds the next build.',
     tools: ['Prometheus', 'Grafana', 'Loki', 'Sentry'],
   },
 ]
