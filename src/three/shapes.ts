@@ -555,7 +555,7 @@ export function globe(n: number) {
   })
 }
 
-/** 10 pipeline: five stations along a conveyor, packets flowing left to right (Ship & watch) */
+/** 10 pipeline: five stations on a line; as you scroll they merge into one glowing system (Ship & watch) */
 function pipeline(n: number): Float32Array {
   return build(n, (put, i) => {
     const k = i / n
@@ -565,10 +565,14 @@ function pipeline(n: number): Float32Array {
       const a = Math.random() * Math.PI * 2
       const r = 0.3 + Math.random() * 0.06
       put((st - 2) * 1.5 + Math.cos(a) * r, Math.sin(a) * r, gauss() * 0.1, 2)
-    } else if (k < 0.72) {
+    } else if (k < 0.4) {
       // conveyor: a tight stream running the length of the line
       put(rand(-3.6, 3.6), gauss() * 0.03, gauss() * 0.03, 1)
-    } else if (k < 0.85) {
+    } else if (k < 0.52) {
+      // connector links: x = t along the line, y = halo radius, z = height jitter;
+      // they start as the line between stations and end as a halo around the merged core
+      put(Math.random(), 0.8 + Math.random() * 0.45, gauss() * 0.3, 4)
+    } else if (k < 0.64) {
       // status motes rising off the stations
       const st = Math.floor(Math.random() * 5)
       put((st - 2) * 1.5 + gauss() * 0.06, rand(0.15, 1.6), gauss() * 0.06, 3)

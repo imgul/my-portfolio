@@ -14,8 +14,9 @@ import { BUILDERS, gauss } from './shapes'
  * vertex shader: orbiting stars, a spinning helix, flowing lane dashes, flickering
  * windows and traffic, a turning page, rising data packets, signals firing through
  * the network, swaying and falling leaves, a sparkle climbing the trail, pulses
- * flying along the globe arcs, packets riding the conveyor. Mouse repulsion, scroll
- * turbulence and audio reactivity are layered on top.
+ * flying along the globe arcs, and an assembly line whose stations merge into one
+ * glowing system as you scroll (uPipe). Mouse repulsion, scroll turbulence and audio
+ * reactivity are layered on top.
  */
 
 export const SHAPES = BUILDERS.length
@@ -73,6 +74,7 @@ const vertex = /* glsl */ `
   uniform float uPixelRatio;
   uniform float uAudio;
   uniform float uTurb;
+  uniform float uPipe;
   uniform vec2 uMouse;
   uniform float uMouseStrength;
   ${attrs}
@@ -188,17 +190,31 @@ const vertex = /* glsl */ `
     } else if (tag(s.w, 3.0)) g += 0.6 + 0.4 * sin(uTime * 3.0 + s.x * 5.0);
     return s.xyz;
   }
-  // 10 pipeline: packets ride the conveyor, stations pulse, status motes rise
+  // 10 pipeline: as you scroll (uPipe 0→1) the five stations slide together and
+  // merge into one glowing core, the conveyor funnels into it, and the connector
+  // line wraps into a halo around the finished system.
   vec3 shape10(vec4 s, inout float g) {
     vec3 p = s.xyz;
+    float shrink = 1.0 - uPipe * 0.62;
     if (tag(s.w, 1.0)) {
-      p.x = mod(p.x + uTime * 0.5 + 3.6, 7.2) - 3.6;
-      g += 0.55;
+      p.x = (mod(p.x + uTime * 0.5 + 3.6, 7.2) - 3.6) * shrink;
+      g += 0.45 + uPipe * 0.3;
     } else if (tag(s.w, 2.0)) {
-      g += 0.3 + 0.35 * sin(uTime * 1.7 + p.x * 2.2);
+      p *= shrink;
+      g += (0.3 + 0.35 * sin(uTime * 1.7 + p.x * 2.2)) * (1.0 + uPipe * 1.6);
     } else if (tag(s.w, 3.0)) {
+      p.x *= shrink;
       p.y = 0.12 + mod(p.y - 0.12 + uTime * 0.32, 1.5);
-      g += 0.4;
+      g += 0.4 + uPipe * 0.4;
+    } else if (s.w >= 4.0 && s.w < 5.0) {
+      float t = s.x;
+      float a = t * 6.28318 + uTime * 0.22;
+      float r = 1.15 * s.y;
+      vec3 line = vec3((t - 0.5) * 7.2 * shrink, s.z * 0.5, 0.0);
+      vec3 halo = vec3(cos(a) * r, sin(a) * r * 0.4 + s.z * 0.15, sin(a) * r * 0.92);
+      float k = smoothstep(0.2, 0.85, uPipe);
+      p = mix(line, halo, k);
+      g += 0.25 + k * (0.5 + 0.5 * sin(uTime * 2.2 + t * 20.0)) * 1.1;
     }
     return p;
   }
@@ -340,6 +356,7 @@ export class ParticleField {
         uAudio: { value: 0 },
         uOpacity: { value: 1 },
         uTurb: { value: 0 },
+        uPipe: { value: 0 },
         uMouse: { value: this.mouse },
         uMouseStrength: { value: 0 },
         uAspect: { value: window.innerWidth / window.innerHeight },
@@ -462,6 +479,13 @@ export class ParticleField {
     gsap.fromTo(this.material.uniforms.uTurb, { value: amount * 2.2 }, { value: 0, duration: 2.2, ease: 'expo.out' })
   }
 
+  /** 0..1 — how far the pipeline shape has assembled (driven by the Ship & watch section). */
+  assembly(p: number) {
+    this.pipeTarget = Math.max(0, Math.min(1, p))
+  }
+  private pipeTarget = 0
+  private pipeLevel = 0
+
   private loop = () => {
     if (!this.running) return
     this.raf = requestAnimationFrame(this.loop)
@@ -483,6 +507,10 @@ export class ParticleField {
     u.uTurb.value += (Math.max(vel * 0.9, this.chargeLevel * 1.3) - u.uTurb.value) * (this.chargeLevel > 0 ? 0.12 : 0.05)
     const level = audio.level()
     u.uAudio.value += (level * 0.9 - u.uAudio.value) * 0.15
+
+    // the pipeline shape assembles with scroll progress (lerped for a physical feel)
+    this.pipeLevel += (this.pipeTarget - this.pipeLevel) * 0.1
+    u.uPipe.value = this.pipeLevel
 
     // Framing per shape: some spin slowly, others turn to face you and sway.
     const cfg = CONFIG[this.current]
