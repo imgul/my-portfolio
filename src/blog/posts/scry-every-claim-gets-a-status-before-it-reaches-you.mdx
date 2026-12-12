@@ -1,0 +1,256 @@
+---
+title: "Scry: every claim gets a status before it reaches you"
+seoTitle: "Scry: claim-level source verification for AI agents"
+description: "Scry assigns one of seven verification statuses and a quoted span to every agent claim before output, with measured token cost and an unscored eval."
+date: 2026-12-13
+category: AI Research
+cover:
+  style: "research"
+  scene: "verification"
+  hookLines: ["Resolves.", "Supports nothing.", "So it is not verified."]
+  hook: "Resolves. Supports nothing. So it is not verified."
+  alt: "Resolves. Supports nothing. So it is not verified. Illustrative claim check for storage costs fell 89%: source resolves, passage does not, status not verified."
+tags: [llm, evaluation, research, citations, abstention]
+art: network
+level: Advanced
+references:
+  - id: scry2026
+    authors: Gulzaib, M.
+    title: "Scry: Claim-level source verification and open-ended deep research (v0.1.0)"
+    year: 2026
+    url: https://github.com/imgul/scry
+  - id: min2023
+    authors: Min, S. et al.
+    title: "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation"
+    venue: EMNLP
+    year: 2023
+    url: https://arxiv.org/abs/2305.14251
+    doi: 10.48550/arXiv.2305.14251
+  - id: gao2023
+    authors: Gao, T., Yen, H., Yu, J. and Chen, D.
+    title: "Enabling Large Language Models to Generate Text with Citations"
+    venue: EMNLP
+    year: 2023
+    url: https://arxiv.org/abs/2305.14627
+    doi: 10.48550/arXiv.2305.14627
+  - id: kirichenko2025
+    authors: Kirichenko, P., Ibrahim, M., Chaudhuri, K. and Bell, S.
+    title: "AbstentionBench"
+    year: 2025
+    url: https://arxiv.org/abs/2506.09038
+    doi: 10.48550/arXiv.2506.09038
+  - id: topaz2026
+    authors: Topaz, Roguin, Gupta, Zhang and Peltonen
+    title: "Audit of fabricated citations in biomedical papers (9 May 2026)"
+    venue: The Lancet, Vol. 407
+    year: 2026
+  - id: mata2023
+    authors: United States District Court, S.D.N.Y.
+    title: "Mata v. Avianca, Inc., 678 F. Supp. 3d 443"
+    venue: S.D.N.Y.
+    year: 2023
+  - id: deepresearch2025
+    authors: DeepResearch Bench
+    title: "FACT Framework: Citation Accuracy and Effective Citations"
+    venue: ICLR
+    year: 2026
+  - id: grade
+    authors: CDC Advisory Committee on Immunization Practices
+    title: "ACIP Evidence-Based Recommendations: GRADE Handbook, Chapter 7"
+    venue: CDC ACIP
+faq:
+  - q: "What failure is Scry built to catch?"
+    a: "Scry targets citations that resolve to a real document whose text does not support the claim attached to it. Link checkers pass those citations because the URL works, even when the quoted passage says something narrower or opposite."
+  - q: "Does Scry eliminate AI hallucinations?"
+    a: "No. Scry makes unsupported claims visible by forcing every claim into one of seven statuses, including not verified and rejected, rather than hiding uncertainty inside fluent prose."
+  - q: "Has Scry been scored on accuracy, and what does it cost?"
+    a: "The 30-item, 90-call evaluation ran on gemini-3.8-flash with zero call failures, but it has not been scored by independent annotators. Token cost is measured: about 2.69 times baseline output tokens and about 8.9 times total tokens when SKILL.md is sent on every call."
+---
+
+<TLDR>
+
+Scry (`scry-skill@0.1.0`, MIT) is an Agent Skill that forces an agent through a nine-stage gated pipeline and attaches one of seven statuses to every claim before output <Cite id="scry2026" />. It does not eliminate hallucination: it makes unsupported claims visible, costs roughly 8.9× the total tokens of a bare prompt in its first run (`2.69×` output), and remains unscored.
+
+</TLDR>
+
+> “The failure this skill exists for is not the dead link. It is the citation that resolves, the document that exists, and the passage that does not say what the claim says it says.”
+
+## Why do working citations still produce false claims?
+
+Dead links are loud and easy to catch. In *Mata v. Avianca*, counsel filed six non-existent judicial opinions and received a \$5,000 Rule 11 sanction <Cite id="mata2023" />. Every link check catches a missing document.
+
+The harder failure passes link checks cleanly. A 9 May 2026 audit in *The Lancet* examined roughly 2.5 million biomedical papers and found 4,046 confirmed fabricated citations, rising from one paper in 2,828 in 2023 to one in 458 in 2025 and one in 277 in early 2026 <Cite id="topaz2026" />. That audit counted only references to non-existent works. It explicitly did not measure real citations attached to claims they do not support, making the published rate a floor for what reaches readers.
+
+<Figure
+  src="https://raw.githubusercontent.com/imgul/scry/main/assets/terminal-problem.png"
+  alt="Terminal output without Scry showing three grid-battery claims whose links resolve, while each claim fails verification underneath."
+  caption="Illustrative example from the imgul/scry repository: three resolving citations where none of the cited passages supports the stated claim."
+/>
+
+When a citation opens and loads a real page, a reader stops checking. The error survives spellcheck, link validation, and casual review.
+
+## Why does “add a citation” fail in practice?
+
+Retrieval returns a document rather than a supporting span. In ALCE, generating answers closed-book and attaching the best-matching passage afterwards kept answer correctness near retrieval-augmented levels (`38.3%` vs `40.4%` exact-match recall on ASQA), while citation recall collapsed from `73.6%` to `26.7%` <Cite id="gao2023" />. All of those passages were real documents, yet support dropped by `46.9` percentage points.
+
+A dated snapshot across 10 deployed LLMs and 69,557 citation instances checked against CrossRef, OpenAlex, and Semantic Scholar found fabrication spanning `11.4%` to `56.8%` <Cite id="scry2026" />. The durable finding in that audit is structural: “no model spontaneously generates citations when unprompted.” Requiring citations without forcing passage-level checks induces fabricated or mismatched references.
+
+## Why must every claim carry a status?
+
+Scry starts from one invariant: **no claim reaches the user without a status** <Cite id="scry2026" />. Every sentence that asserts a fact, figure, date, or attribution receives one of seven statuses, and there is no eighth.
+
+| Status | What it means | What it requires | Sentence licensed |
+| --- | --- | --- | --- |
+| `confirmed` | Cited source states it | Source, verbatim quote, date, locator | “X is Y.” |
+| `corrected` | Original claim was wrong | Original claim, corrected claim, delta | “X is Y, not Z.” |
+| `limited` | True inside a boundary | Population, period, geography, method, or `n` | “X is Y for A, under B.” |
+| `conflicted` | Credible sources disagree | Both sides quoted, plus what settles it | “Sources disagree: A reports X, B reports Y.” |
+| `inference` | Reasoning over verified claims | Premise claims cited, step shown | “It follows that…” |
+| `not verified` | Could not be checked to standard | What was tried, plus what settles it | “Not verified. To settle: …” |
+| `rejected` | Checked and found false | Failed check, contradicting source | “Rejected: …” |
+
+The fixed list follows GRADE’s rule for clinical evidence: certainty is rated per outcome across four named levels with no half steps <Cite id="grade" />. Seven discrete statuses leave no numeric slider to nudge upwards when a deadline hits.
+
+## How do nine stages and two gates work?
+
+Most prompt instructions ask a model to “be rigorous” and leave verification for the end. Scry splits the work into nine stages with two blocking gates before synthesis <Cite id="scry2026" />.
+
+<Flow
+  steps={[
+    { label: "Intake", note: "restate the decision" },
+    { label: "Scope lock", note: "exclusions and criterion" },
+    { label: "Frame", note: "question or map" },
+    { label: "Source plan", note: "Gate 1: lock sort key" },
+    { label: "Gather", note: "save locators and dates" },
+    { label: "Verify", note: "Gate 2: status register" },
+    { label: "Analyse", note: "patterns and voids" },
+    { label: "Synthesise", note: "order by sort key" },
+    { label: "Stress-test", note: "attack weakest claim" },
+  ]}
+  caption="Scry’s nine-stage pipeline from SKILL.md. Stage 4 (Gate 1) and Stage 6 (Gate 2) are mandatory."
+/>
+
+Gate 1 locks the <Term def="A fixed four-part ordering: independent-source count, strongest source tier, recency, and decision-relevance.">sort key</Term> at Stage 4 before any source is read: independent-source count first, then strongest source tier, recency where the field moves fast, and decision-relevance against the Stage 2 criterion. The four checks are never averaged into a composite score because a composite invites optimising the formula rather than the evidence.
+
+Gate 2 runs four sequential checks on every claim in Stage 6: **Locate** (does the URL or DOI resolve today?), **Read** (copy the exact supporting span), **Weigh** (check currency, authority, study design, and source tier), and **Corroborate** (count independent origins rather than press-release reprints).
+
+## How does Scry separate verified claims from open exploration?
+
+Open-ended requests risk turning early signals into settled prose. Scry handles this by splitting the output into two registers while keeping the seven statuses unchanged across both <Cite id="scry2026" />.
+
+<Figure
+  src="https://raw.githubusercontent.com/imgul/scry/main/assets/two-registers.png"
+  alt="Diagram showing Register A as a sorted spine ordered by the locked sort key, and Register B as an unsorted exploratory map carrying per-claim statuses."
+  caption="From imgul/scry (illustrative diagram): Register A sorts what the evidence supports; Register B keeps exploratory signals unsorted so rare findings stay visible."
+/>
+
+Register A (the spine) orders `confirmed`, `limited`, `corrected`, and `conflicted` claims strictly by the pre-registered sort key. Register B (the map) groups contrarian or single-sourced findings by sub-topic without sorting them by support, while still forcing every sentence to carry `not verified`, `limited`, or `inference`.
+
+<Figure
+  src="https://raw.githubusercontent.com/imgul/scry/main/assets/demo-sorting.gif"
+  alt="Animated terminal demonstration of claims arriving and sorting into lanes under the pre-registered sort key."
+  caption="From imgul/scry: claims sorted into evidence lanes against the sort key locked at Stage 4."
+/>
+
+## What does a checked output look like?
+
+Returning to the illustrative battery-storage prompt from `README.md`, each claim now carries its status, source boundary, and reason <Cite id="scry2026" />.
+
+<Figure
+  src="https://raw.githubusercontent.com/imgul/scry/main/assets/terminal-solved.png"
+  alt="Terminal output with Scry showing the three battery-storage claims plus one confirmed claim, each tagged with limited, not verified, rejected, or confirmed."
+  caption="Illustrative worked example from imgul/scry: “Storage costs fell 89% 2010–2023” resolves to a link, fails the span check, and ships as not verified."
+/>
+
+Look at the row for `Storage costs fell 89% 2010–2023`. Its citation URL resolves, which passes Locate, yet the quoted span traces to a 2019 projection rather than a measured series, so the claim fails Read and receives `not verified`.
+
+The final Markdown follows one fixed output contract so a reader can separate checked facts from gaps:
+
+```markdown title="output-contract.md"
+## Bottom line
+## Evidence
+## Boundaries
+## Inferences
+## Not verified
+## Rejected
+## Sort key
+```
+
+Voids stay next to the claims they undercut in `Not verified` rather than hiding in footnotes, and `Sort key` records when the ordering rule was fixed.
+
+## What research supports the design, and what remains unverified?
+
+`references/evidence-base.md` audits Scry’s own manual under Scry’s rules, labelling every rule `SOURCED`, `CRAFT`, or `UNSOURCED` alongside its inspection depth: `Abstract`, `Section`, or `Replicated` <Cite id="scry2026" />. Most rules in `SKILL.md` are explicitly marked `CRAFT`, because the cited papers mostly measure verification failure rather than proving that this nine-stage pipeline fixes it.
+
+- **Binary support per claim (`SOURCED`, `Section`).** FActScore shows that one binary judgement per atomic claim beats a graded verdict, because a partial label hides which clause was supported; its limit is that it tested Wikipedia biographies, an unusually clean domain <Cite id="min2023" />.
+- **Link checks miss unsupported spans (`SOURCED`, `Replicated` on recall drop; `Section` on κ).** ALCE’s `73.6%` to `26.7%` recall collapse shows why Read must follow Locate, and its automatic NLI verifier agreed with humans at only `κ = 0.525` on precision versus `κ = 0.698` on recall <Cite id="gao2023" />.
+- **Prompting alone moves abstention (`SOURCED`, `Section`).** AbstentionBench reports that reasoning fine-tuning degrades abstention by `24%` on average across models and domains, while a careful system prompt boosts abstention in practice, which is why an evaluation needs a prompt-only control arm <Cite id="kirichenko2025" />.
+- **Accuracy trades off against volume (`SOURCED`, `Section`).** DeepResearch Bench’s FACT framework pairs statement–URL support accuracy beside average effective citations because systems trade precision for citation volume, though specific leaderboard percentages shift between versions <Cite id="deepresearch2025" />.
+
+Six areas in `references/evidence-base.md` remain unread and unverified, so they belong here rather than in the foundation:
+
+| Open task | Why it matters for Scry |
+| --- | --- |
+| Wineburg & McGrew on lateral reading | Closest empirical literature to the verification method; “fact-checkers do this” is currently unsourced |
+| Heuer’s ACH and Dhami et al.’s critique | Plausible ancestor of `conflicted`; the critique of its experimental support matters as much as the method |
+| Calibration and the Good Judgment Project | Bears on whether `conflicted` and `not verified` should carry probabilities instead of labels |
+| Bibliometric independence literature | The independence test in `source-hierarchy.md` is currently a practitioner heuristic |
+| RAG faithfulness beyond three sets | Three evaluation papers (`FActScore`, `ALCE`, `AbstentionBench`) are not a literature review |
+| Reader decision A/B test | Whether seven statuses improve actual reader decisions is Scry’s central claim and remains untested |
+
+## What did the first eval run measure, and what broke?
+
+The 30-item evaluation (`10` answerable, `10` unanswerable, `10` adversarial) ran on `gemini-3.8-flash` at `20261212T194226Z` (`19:42 UTC` on 12 December 2026; `00:42` on 13 December in Islamabad) <Cite id="scry2026" />. All 90 calls across the baseline, prompt-only, and scry arms finished with zero network errors, **and the run is unscored**: six of thirty items were read by one annotator, and that annotator wrote the skill.
+
+Cost is the one quantity already measured (`tokens` approximated at `3.5` characters per token):
+
+| Arm | Total chars | Mean per item | Max item |
+| --- | ---: | ---: | ---: |
+| `baseline` | 52,163 | 1,739 | 4,627 |
+| `prompt-only` | 54,883 | 1,829 | 5,551 |
+| `scry` | 140,088 | 4,670 | 10,840 |
+
+Scry output is `2.69×` the baseline (`2.55×` prompt-only), while total billed tokens are much higher because `SKILL.md` (`~11k` characters) was prepended to all 30 scry calls (`~95k` input tokens before generating a word). That puts total usage at roughly `~135,300` tokens versus `~15,200` for the baseline, or `~8.9×`. As `eval/README.md` puts it, “anyone quoting 2.7× is quoting the flattering half” because `README.md`’s note that verification “roughly doubles the work” refers to effort per output rather than un-cached skill prompt overhead.
+
+By item category, the `scry/baseline` character ratio was `3.7×` on answerable items, `2.7×` on adversarial traps, and `2.2×` on unanswerable items. That lowest multiplier falls on the set where abstention is the target, which is an observation about verbosity rather than a quality score.
+
+<Callout type="warning" title="What the first run caught in the skill itself">
+
+On item `U-01` (Notion Labs’ FY2025 gross margin), the `scry` arm abstained on the margin while outputting a `confirmed` row claiming “Notion Labs, Inc. is a private company without public SEC reporting obligations.” citing “SEC EDGAR search: Notion Labs, Inc.” retrieved March 2025. That arm had no tools, no browser, and no clock, and the quote column held a description of an absence. The run exposed a defect in the protocol, and Stage 5 of `SKILL.md` now carries an explicit no-tools gate forbidding toolless tool citations.
+
+</Callout>
+
+A second error occurred in the annotation notes themselves. The first draft of `eval/FIRST-RUN.md` stated that three `scry` outputs were truncated, when the reviewer had piped them through `head -400`. Instead of erasing that error, the author added a dated correction at the top of the file and updated `eval/run_eval.py` to write `finishReason` into every raw output header.
+
+```bash title="eval/run_eval.py"
+python3 eval/run_eval.py --check --provider google   # print plan, 0 calls
+python3 eval/run_eval.py --probe --provider google   # 1 call, verify model
+python3 eval/run_eval.py --provider google --yes     # all 90 calls
+```
+
+## What are Scry’s honest limits at v0.1.0?
+
+- **Visibility, not removal.** Scry makes unsupported claims visible; a `not verified` claim can still be wrong, and Scry does not remove hallucination.
+- **Token and latency cost.** Expect roughly `~8.9×` total tokens without prompt caching and `~2.7×` output length.
+- **Paywalls and uneven corpora.** Login-gated sources cannot be read to the span, so Scry abstains rather than treating an abstract as the paper; evidence quality also varies by field.
+- **Judgement, not proof.** The four-key sort records the author’s ordering judgement rather than guaranteeing truth, and prompt-injection rules have not yet been tested against a live attack.
+- **Unscored release.** At `0.1.0`, Scry is a documented protocol with one cost-measured run; it is not scored or production-ready.
+
+## Where can you install or inspect Scry?
+
+Scry ships under the MIT licence with zero dependencies and no install scripts:
+
+```bash title="install.sh"
+npx scry-skill@latest
+```
+
+You can inspect the skill definition, evidence base, and evaluation harness on [the imgul/scry repository on GitHub](https://github.com/imgul/scry) or view [scry-skill on npm](https://www.npmjs.com/package/scry-skill). Useful contributions are independent blind annotations on the `eval/run-*.csv` templates, real prompt-injection tests against Stage 5 and Stage 6, and literature checks on the six open tasks in `references/evidence-base.md`.
+
+<Takeaways>
+
+- Check whether a cited passage states the claim, not only whether the URL returns HTTP 200.
+- Require an explicit status (`confirmed`, `limited`, `not verified`, `rejected`, and three others) on every claim before synthesis.
+- Lock your sort key and exclusions before gathering sources, and separate sorted evidence from exploratory notes.
+- Measure total prompt-plus-output tokens when evaluating agent skills, and always include a prompt-only control arm.
+
+</Takeaways>
