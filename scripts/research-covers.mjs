@@ -5,7 +5,7 @@
 const INK = '#2d2045'
 const PURPLE = '#6941a5'
 const LIGHT = '#f4f0fa'
-export const RESEARCH_SCENES = Object.freeze(['workflow', 'grounding', 'parsing', 'regression', 'grading'])
+export const RESEARCH_SCENES = Object.freeze(['workflow', 'grounding', 'parsing', 'regression', 'grading', 'verification'])
 export const RESEARCH_ART = Object.freeze({
   workflow: 'research-workflow-sculpture.png',
   grounding: 'research-grounded-exam.png',
@@ -109,6 +109,34 @@ const SCENES = {
         ${T(906, 282, `${same}%`, 64, INK, { anchor: 'middle', weight: 600, ls: -3 })}
         ${T(906, 314, 'same mark', 18, '#5e506f', { anchor: 'middle' })}
         ${[[same, 'same mark', PURPLE], [lower, 'model lower', '#bc9cdd'], [higher, 'model higher', '#e4d6f2']].map(([v, label, color], i) => `<circle cx="777" cy="${432 + i * 34}" r="6" fill="${color}" stroke="${PURPLE}" stroke-width=".5"/>${T(796, 438 + i * 34, `${v}% ${label}`, 19, INK)}`).join('')}
+      </g>` + footer(false)
+  },
+
+  verification(c) {
+    return `<rect width="1200" height="630" fill="${LIGHT}"/>` +
+      T(64, 91, 'AI Research / Claim verification', 21, PURPLE) +
+      heading(c, 215, 66) +
+      T(64, 430, 'The source opens.', 22, '#5e506f') +
+      T(64, 465, 'The passage says something else.', 22, '#5e506f') +
+      `<g data-evidence="illustrative-terminal-worked-example">
+        <path d="M674 143l14 -12h443v356l-14 12H674Z" fill="#dadfee"/>
+        <rect x="662" y="121" width="455" height="371" rx="6" fill="#fff" stroke="#d5d4e1"/>
+        ${T(688, 158, 'Claim check', 21, INK, { weight: 600 })}
+        ${T(1092, 158, 'Illustrative example', 15, '#655875', { anchor: 'end' })}
+        ${rule(686, 178, 406)}
+        <rect x="676" y="192" width="427" height="44" rx="4" fill="#f4f0fa"/>
+        ${T(690, 220, 'Storage costs fell 89% 2010–2023', 18, INK, { weight: 600 })}
+        ${T(688, 282, 'Citation URL', 18)}
+        ${passMark(896, 276, true)}
+        ${T(920, 282, 'source resolves', 16, '#286647', { weight: 600 })}
+        <rect x="676" y="308" width="427" height="46" rx="4" fill="#fdf0ed"/>
+        ${T(688, 337, 'Quoted span', 18)}
+        ${passMark(896, 331, false)}
+        ${T(920, 337, 'passage does not', 16, '#ac3626', { weight: 600 })}
+        ${rule(686, 374, 406)}
+        ${T(688, 404, 'Traces to a 2019 projection, not a measured series', 15, '#5e506f')}
+        <rect x="710" y="424" width="360" height="44" rx="4" fill="${INK}"/>
+        ${T(890, 452, 'Status: not verified', 18, '#fff', { anchor: 'middle', weight: 600 })}
       </g>` + footer(false)
   },
 }
