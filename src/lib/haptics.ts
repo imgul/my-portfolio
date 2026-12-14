@@ -3,6 +3,8 @@
  * iOS 18+ Safari "switch" checkbox trick, which emits a system haptic tick
  * when its label is clicked during a user gesture.
  */
+import { isCrawler } from './crawler'
+
 type Pattern = 'tap' | 'click' | 'success' | 'heavy' | 'tick'
 
 const patterns: Record<Pattern, number | number[]> = {
@@ -16,7 +18,11 @@ const patterns: Record<Pattern, number | number[]> = {
 let enabled = true
 let iosLabel: HTMLLabelElement | null = null
 
-const canVibrate = () => typeof navigator !== 'undefined' && 'vibrate' in navigator
+const hasVibrate = () => typeof navigator !== 'undefined' && 'vibrate' in navigator
+const canVibrate = () =>
+  hasVibrate() &&
+  !isCrawler() &&
+  (!('userActivation' in navigator) || navigator.userActivation.hasBeenActive)
 const isIOS = () =>
   typeof navigator !== 'undefined' &&
   (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
@@ -37,7 +43,7 @@ function ensureIOS() {
 
 export const haptics = {
   supported: () =>
-    (canVibrate() || isIOS()) && typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
+    (hasVibrate() || isIOS()) && typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
   setEnabled(v: boolean) {
     enabled = v
   },
