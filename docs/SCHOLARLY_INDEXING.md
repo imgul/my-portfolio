@@ -93,7 +93,7 @@ Both pick up Crossref and DataCite DOIs automatically, a few weeks after Step 2 
 
 ## Step 8: Search engines (15 min, once)
 
-1. **Google Search Console:** add the property `https://gulzaib.vercel.app` (verify with an HTML file in `public/` or a DNS record) and submit `https://gulzaib.vercel.app/sitemap.xml`.
+1. **Google Search Console:** add a **URL-prefix** property for `https://gulzaib.vercel.app` (not a Domain property, since `vercel.app` DNS isn't editable). Choose the **HTML tag** verification method (Vercel's `cleanUrls: true` redirects `.html` URLs), copy the token, set `GOOGLE_SITE_VERIFICATION` in Vercel Environment Variables, redeploy, click **Verify**, and submit `https://gulzaib.vercel.app/sitemap.xml`.
 2. **Bing Webmaster Tools:** import the site from Search Console. Bing powers ChatGPT search and Copilot.
 3. After each deploy with new or changed posts, run `npm run blog:indexnow` so Bing, Yandex, Seznam and Naver re-crawl within minutes.
 
