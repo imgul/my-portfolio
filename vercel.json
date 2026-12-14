@@ -470,7 +470,7 @@
       ]
     },
     {
-      "source": "/naverce97b7ea073e2eba478fd4836680d2d4\\.(html|txt)",
+      "source": "/naverce97b7ea073e2eba478fd4836680d2d4(.*)",
       "headers": [
         {
           "key": "Content-Type",
@@ -480,6 +480,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/naverce97b7ea073e2eba478fd4836680d2d4",
+      "destination": "/naverce97b7ea073e2eba478fd4836680d2d4.txt"
+    },
     {
       "source": "/naverce97b7ea073e2eba478fd4836680d2d4.html",
       "destination": "/naverce97b7ea073e2eba478fd4836680d2d4.txt"
