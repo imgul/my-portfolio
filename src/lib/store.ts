@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isCrawler } from './crawler'
 
 type State = {
   entered: boolean
@@ -8,7 +9,7 @@ type State = {
   toast: string | null
 }
 
-let state: State = { entered: false, sound: false, haptics: true, section: 0, toast: null }
+let state: State = { entered: isCrawler(), sound: false, haptics: true, section: 0, toast: null }
 const listeners = new Set<() => void>()
 
 export const store = {

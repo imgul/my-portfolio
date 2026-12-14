@@ -4,15 +4,18 @@ import { audio } from '../lib/audio'
 import { haptics } from '../lib/haptics'
 import { lenis } from '../lib/scroll'
 import { store } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { sceneRef } from '../three/sceneRef'
 
 export default function Loader() {
+  const crawler = isCrawler()
   const root = useRef<HTMLDivElement>(null)
   const [pct, setPct] = useState(0)
   const [ready, setReady] = useState(false)
-  const [gone, setGone] = useState(false)
+  const [gone, setGone] = useState(crawler)
 
   useEffect(() => {
+    if (crawler) return
     const counter = { v: 0 }
     const fonts = document.fonts?.ready ?? Promise.resolve()
     const tl = gsap.timeline()
@@ -65,7 +68,7 @@ export default function Loader() {
   if (gone) return null
 
   return (
-    <div className="loader" ref={root} role="dialog" aria-label="Welcome">
+    <div className="loader" ref={root} role="dialog" aria-label="Welcome" data-nosnippet="">
       <div className="loader__panels" aria-hidden="true">
         {Array.from({ length: 5 }).map((_, i) => (
           <span className="loader__panel" key={i} />

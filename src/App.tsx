@@ -5,6 +5,7 @@ import type { ParticleField } from './three/ParticleField'
 import { sceneRef } from './three/sceneRef'
 import { initScroll, prefersReducedMotion } from './lib/scroll'
 import { store, toast, useStore } from './lib/store'
+import { isCrawler } from './lib/crawler'
 import { audio } from './lib/audio'
 import { fx } from './lib/feedback'
 import Loader from './components/Loader'
@@ -34,6 +35,7 @@ const reduced = () => prefersReducedMotion
 
 
 export default function App() {
+  const crawler = isCrawler()
   const canvas = useRef<HTMLCanvasElement>(null)
   const entered = useStore((s) => s.entered)
 
@@ -89,19 +91,21 @@ export default function App() {
       )
     })
 
-    // Generic reveal for [data-reveal] elements
-    const reveals = gsap.utils.toArray<HTMLElement>('[data-reveal]')
-    reveals.forEach((el) => gsap.set(el, { y: 40, opacity: 0 }))
-    const batch = ScrollTrigger.batch(reveals, {
-      start: 'top 88%',
-      onEnter: (els) =>
-        gsap.to(els, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.08, overwrite: true }),
-    })
-    triggers.push(...batch)
+    // Generic reveal for [data-reveal] elements (crawlers see all sections immediately)
+    if (!crawler) {
+      const reveals = gsap.utils.toArray<HTMLElement>('[data-reveal]')
+      reveals.forEach((el) => gsap.set(el, { y: 40, opacity: 0 }))
+      const batch = ScrollTrigger.batch(reveals, {
+        start: 'top 88%',
+        onEnter: (els) =>
+          gsap.to(els, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.08, overwrite: true }),
+      })
+      triggers.push(...batch)
+    }
 
     requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => triggers.forEach((t) => t.kill())
-  }, [entered])
+  }, [entered, crawler])
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -145,7 +149,7 @@ export default function App() {
       <Toast />
       <LinkPreviews theme="portfolio" feedback={previewFeedback} reducedMotion={reduced} />
       {/* after the intro, so it doesn't sit on top of the loader */}
-      {entered && <CookieConsent variant="portfolio" delay={1400} onHover={fx.hover} onPress={fx.click} />}
+      {entered && !crawler && <CookieConsent variant="portfolio" delay={1400} onHover={fx.hover} onPress={fx.click} />}
     </>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { useStore, store } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { audio } from '../lib/audio'
 import { haptics } from '../lib/haptics'
 import { fx } from '../lib/feedback'
@@ -10,6 +11,7 @@ import { useClock, useMagnetic } from '../lib/hooks'
 import NowPlaying from './NowPlaying'
 
 export default function HUD() {
+  const crawler = isCrawler()
   const entered = useStore((s) => s.entered)
   const sound = useStore((s) => s.sound)
   const hapticsOn = useStore((s) => s.haptics)
@@ -34,13 +36,13 @@ export default function HUD() {
   }, [scrolled])
 
   useEffect(() => {
-    if (!entered) return
+    if (!entered || crawler) return
     gsap.fromTo(
       root.current!.querySelectorAll('.hud__item'),
       { y: -20, opacity: 0 },
       { y: 0, opacity: 1, duration: 1, stagger: 0.06, ease: 'expo.out', delay: 0.6 },
     )
-  }, [entered])
+  }, [entered, crawler])
 
   const toggleSound = () => {
     const next = !sound
