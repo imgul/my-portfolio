@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useStore } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { fx } from '../lib/feedback'
 import { lessons } from '../data/content'
 
 export default function Lessons() {
+  const crawler = isCrawler()
   const entered = useStore((s) => s.entered)
   const root = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (!entered) return
+    if (!entered || crawler) return
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('.lesson').forEach((el) => {
         gsap.fromTo(

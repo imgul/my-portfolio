@@ -21,7 +21,7 @@ export const AUTHOR = {
   /** "Family, Given" as used by citation managers and Google Scholar */
   citationName: 'Gulzaib, Muhammad',
   email: 'iigulzaib@gmail.com',
-  jobTitle: 'Founder & CEO, SynergyFlow Labs · Senior Full Stack Engineer',
+  jobTitle: 'Founder & CEO, SynergyFlow Labs · Sr Software Engineer & Applied AI Engineer',
   affiliation: 'SynergyFlow Labs',
   location: 'Islamabad, Pakistan',
   orcid: ORCID,

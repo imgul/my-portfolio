@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useStore } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { audio } from '../lib/audio'
 import { manifesto, stats } from '../data/content'
 
 const HIGHLIGHT = new Set(['systems', 'businesses', 'SaaS', 'AI', 'agents', 'pays'])
 
 export default function Manifesto() {
+  const crawler = isCrawler()
   const entered = useStore((s) => s.entered)
   const root = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (!entered) return
+    if (!entered || crawler) return
     const ctx = gsap.context(() => {
       const words = gsap.utils.toArray<HTMLElement>('.manifesto__text .w')
       let last = -1
@@ -52,7 +54,7 @@ export default function Manifesto() {
       })
     }, root)
     return () => ctx.revert()
-  }, [entered])
+  }, [entered, crawler])
 
   return (
     <section className="manifesto" ref={root} data-shape="1" data-index="1">
@@ -77,7 +79,7 @@ export default function Manifesto() {
           <div className="stat" key={s.label} data-reveal>
             <div className="stat__num">
               <span className="stat__value" data-value={s.value}>
-                0
+                {crawler ? s.value : 0}
               </span>
               <span className="stat__suffix">{s.suffix}</span>
             </div>

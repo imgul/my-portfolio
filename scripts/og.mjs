@@ -266,7 +266,7 @@ export function createOg({ site, colorOf, coverOf, licenses }) {
   <circle cx="${cx}" cy="${cy}" r="205" fill="${LIME}"/>
   <image href="${PERSON}" x="623" y="30" width="537" height="600"/>
   <circle cx="86" cy="96" r="7" fill="${LIME}"/>
-  <text x="104" y="104" font-family="Inter" font-weight="600" font-size="22" letter-spacing="3" fill="${LIME}">${xml(fit(profile.role.toUpperCase().replace(/\s*&\s*/g, ' · '), 22 * 1.15, 560))}</text>
+  <text x="104" y="103" font-family="Inter" font-weight="600" font-size="18" letter-spacing="2" fill="${LIME}">${xml(fit(profile.role.toUpperCase().replace(/\s*&\s*/g, ' · '), 18 * 1.12, 570))}</text>
   ${first ? `<text x="80" y="228" font-family="Inter" font-weight="900" font-size="${nameSize}" letter-spacing="-2" fill="#ecebe6" fill-opacity="0.32">${xml(first)}</text>` : ''}
   <text x="80" y="${first ? 228 + nameSize * 1.06 : 290}" font-family="Inter" font-weight="900" font-size="${nameSize}" letter-spacing="-2" fill="#ecebe6">${xml(last)}</text>
   <text x="80" y="392" font-family="Inter" font-weight="500" font-size="28" fill="#c9c9d1">${xml(fit(profile.tagline, 28, 560))}</text>

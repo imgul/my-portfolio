@@ -2595,3 +2595,34 @@ main p,
 main li {
   text-shadow: 0 1px 12px rgba(7, 7, 10, 0.9), 0 0 2px rgba(7, 7, 10, 0.6);
 }
+
+/* Search/AI crawlers render in tall virtual viewports where 100svh/sticky pins
+   would stretch empty space above the fold; lay out sections compactly. */
+html.is-crawler section {
+  padding: 64px var(--pad);
+}
+html.is-crawler .hero {
+  min-height: auto;
+  justify-content: flex-start;
+  gap: 36px;
+  padding-top: 96px;
+  padding-bottom: 48px;
+}
+html.is-crawler .hero__name {
+  margin: 0;
+}
+html.is-crawler .manifesto__pin,
+html.is-crawler .journey__pin {
+  min-height: auto;
+  height: auto;
+}
+html.is-crawler .journey__track {
+  flex-wrap: wrap;
+  gap: 24px;
+}
+html.is-crawler .venture,
+html.is-crawler .venture__inner {
+  position: static;
+  height: auto;
+  min-height: 0;
+}

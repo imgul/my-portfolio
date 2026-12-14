@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useStore } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { audio } from '../lib/audio'
 import { fx } from '../lib/feedback'
 import { agents } from '../data/content'
@@ -51,7 +52,7 @@ export default function Agents() {
   }, [auto])
 
   useEffect(() => {
-    if (!entered) return
+    if (!entered || isCrawler()) return
     const st = ScrollTrigger.create({
       trigger: root.current,
       start: 'top 60%',

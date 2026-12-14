@@ -3,7 +3,7 @@
 export const profile = {
   name: 'Muhammad Gulzaib',
   short: 'Gul',
-  role: 'Founder & Senior Full Stack Engineer',
+  role: 'Sr Software Engineer & Applied AI Engineer',
   headline: 'Laravel · React · AI Systems · SaaS',
   /** one-line pitch: share image, page title and search snippet */
   tagline: 'I build systems that become businesses.',

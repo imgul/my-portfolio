@@ -42,6 +42,7 @@ export default function App() {
   // 3D scene + smooth scroll
   useEffect(() => {
     initScroll()
+    if (crawler) return
     // three.js (~500 KB) and the WebGL setup (context, shaders, 10–20k particles) are decorative and
     // hidden behind the intro panels until the visitor enters, so start them once the page has loaded
     // and the main thread is idle instead of competing with the first render and the intro animation
