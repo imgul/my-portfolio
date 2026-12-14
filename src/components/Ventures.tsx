@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useStore } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { fx } from '../lib/feedback'
 import { useTilt } from '../lib/hooks'
 import { ventures, type Venture } from '../data/content'
@@ -55,11 +56,12 @@ function Card({ v, i }: { v: Venture; i: number }) {
 }
 
 export default function Ventures() {
+  const crawler = isCrawler()
   const entered = useStore((s) => s.entered)
   const root = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (!entered) return
+    if (!entered || crawler) return
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>('.venture')
       cards.forEach((card, i) => {

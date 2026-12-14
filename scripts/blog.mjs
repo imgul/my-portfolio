@@ -987,8 +987,8 @@ export function homeMeta({ profile, ventures }) {
   // the longest version that fits a search snippet (~160 characters)
   const description =
     [
-      `${profile.name}, ${role} of ${company?.name}: a senior full stack engineer building AI-native SaaS with Laravel, React and agentic AI in ${profile.location}.`,
-      `${profile.name}, ${role} of ${company?.name}: a senior full stack engineer building AI-native SaaS in ${profile.location}.`,
+      `${profile.name}, ${role} of ${company?.name}: a Sr Software Engineer & Applied AI Engineer building AI-native SaaS with Laravel, React and agentic AI in ${profile.location}.`,
+      `${profile.name}, ${role} of ${company?.name}: a Sr Software Engineer & Applied AI Engineer building AI-native SaaS in ${profile.location}.`,
       `${profile.name}: ${profile.role}. ${profile.location}.`,
     ].find((d) => d.length <= 160) ?? `${profile.name}: ${profile.role}.`
   return {
@@ -1001,6 +1001,7 @@ export function homeMeta({ profile, ventures }) {
 
 function homeGraph({ profile, ventures, manifesto, education, stack, languages }, posts, meta) {
   const founded = ventures.filter((v) => /founder/i.test(v.role))
+  const latestDate = posts.map((p) => p.updated ?? p.date).sort().at(-1)
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -1026,7 +1027,7 @@ function homeGraph({ profile, ventures, manifesto, education, stack, languages }
         mainEntity: { '@id': PERSON['@id'] },
         about: { '@id': PERSON['@id'] },
         primaryImageOfPage: { '@type': 'ImageObject', url: ogUrl('home'), width: 1200, height: 630 },
-        dateModified: posts.map((p) => p.updated ?? p.date).sort().at(-1),
+        ...(latestDate ? { dateModified: `${latestDate}T09:00:00+05:00` } : {}),
         hasPart: { '@id': BLOG['@id'] },
       },
       {
@@ -1036,7 +1037,7 @@ function homeGraph({ profile, ventures, manifesto, education, stack, languages }
         knowsAbout: [...new Set([...AUTHOR.knowsAbout, ...stack.flatMap((g) => g.skills.filter((k) => k.level >= 5).map((k) => k.name))])],
         knowsLanguage: languages.map((l) => l.name),
         alumniOf: { '@type': 'CollegeOrUniversity', name: education.school, url: education.url },
-        hasOccupation: { '@type': 'Occupation', name: 'Senior Full Stack Engineer', skills: profile.headline },
+        hasOccupation: { '@type': 'Occupation', name: profile.role, skills: profile.headline },
         worksFor: founded.slice(0, 1).map((v) => ({ '@id': `${SITE_URL}/#org-${slug(v.name)}` }))[0],
       },
       ...founded.map((v) => ({

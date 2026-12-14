@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useStore } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { fx } from '../lib/feedback'
 import { scrollState } from '../lib/scroll'
 import { certifications, education, languages } from '../data/content'
@@ -43,7 +44,7 @@ export default function Education() {
   const half = Math.ceil(certifications.length / 2)
 
   useEffect(() => {
-    if (!entered) return
+    if (!entered || isCrawler()) return
     const ctx = gsap.context(() => {
       gsap.from('.edu__roles li', {
         x: -40,

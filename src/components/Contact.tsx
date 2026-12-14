@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useStore } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { fx } from '../lib/feedback'
 import { scrollTo } from '../lib/scroll'
 import { profile } from '../data/content'
@@ -12,7 +13,7 @@ export default function Contact() {
   const root = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (!entered) return
+    if (!entered || isCrawler()) return
     const ctx = gsap.context(() => {
       gsap.from('.contact__title .ch', {
         yPercent: 120,

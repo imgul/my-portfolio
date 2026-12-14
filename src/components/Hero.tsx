@@ -69,7 +69,7 @@ export default function Hero() {
 
   // Scroll-out parallax
   useEffect(() => {
-    if (!entered) return
+    if (!entered || crawler) return
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } })
       tl.to('.hero__line--1', { xPercent: -18, opacity: 0.1 }, 0)
@@ -77,7 +77,7 @@ export default function Hero() {
         .to('.hero__bottom, .hero__meta', { y: -80, opacity: 0 }, 0)
     }, root)
     return () => ctx.revert()
-  }, [entered])
+  }, [entered, crawler])
 
   return (
     <section className="hero" ref={root} data-shape="0" data-index="0" id="top">
@@ -118,7 +118,7 @@ export default function Hero() {
         </div>
         <div className="hero__intro">
           <p>
-            Senior Full Stack Engineer and founder. I have spent <strong>5+ years</strong> building SaaS and AI-powered products with{' '}
+            Sr Software Engineer &amp; Applied AI Engineer and founder. I have spent <strong>5+ years</strong> building SaaS and AI-powered products with{' '}
             <strong>Laravel</strong>, <strong>React</strong> and <strong>agentic AI</strong>, and I care as much about the business as the code.
           </p>
           <div className="hero__ctas">

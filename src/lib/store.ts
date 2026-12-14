@@ -9,7 +9,12 @@ type State = {
   toast: string | null
 }
 
-let state: State = { entered: isCrawler(), sound: false, haptics: true, section: 0, toast: null }
+const crawler = isCrawler()
+if (crawler && typeof document !== 'undefined') {
+  document.documentElement.classList.add('is-crawler')
+}
+
+let state: State = { entered: crawler, sound: false, haptics: true, section: 0, toast: null }
 const listeners = new Set<() => void>()
 
 export const store = {
