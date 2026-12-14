@@ -468,6 +468,21 @@
           "value": "inline"
         }
       ]
+    },
+    {
+      "source": "/naverce97b7ea073e2eba478fd4836680d2d4\\.(html|txt)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/naverce97b7ea073e2eba478fd4836680d2d4.html",
+      "destination": "/naverce97b7ea073e2eba478fd4836680d2d4.txt"
     }
   ],
   "functions": {
