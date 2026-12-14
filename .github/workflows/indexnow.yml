@@ -1,0 +1,59 @@
+# Notifies Bing (which feeds ChatGPT Search, DuckDuckGo and Copilot), Yandex,
+# Seznam, Naver and Yep via IndexNow whenever main changes or when run manually.
+name: IndexNow
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Optional space-separated URLs to submit (leave blank for all pages)'
+        required: false
+        default: ''
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'src/**'
+      - 'scripts/blog.mjs'
+      - 'scripts/indexnow.mjs'
+      - 'scripts/prerender.mjs'
+
+permissions: {}
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Wait for Vercel deployment on push
+        if: github.event_name == 'push'
+        run: sleep 100
+
+      - name: Verify IndexNow key file is live
+        run: |
+          key=$(node -e "import('./scripts/blog.mjs').then(m => console.log(m.INDEXNOW_KEY))")
+          site=$(node -e "import('./scripts/blog.mjs').then(m => console.log(m.SITE_URL))")
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$site/$key.txt")
+            echo "attempt $i: $site/$key.txt -> $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "IndexNow key file did not return 200." && exit 1
+
+      - name: Submit URLs to IndexNow
+        run: node scripts/indexnow.mjs ${{ github.event.inputs.urls }}

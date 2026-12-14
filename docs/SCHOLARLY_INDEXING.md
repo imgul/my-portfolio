@@ -91,11 +91,13 @@ Both pick up Crossref and DataCite DOIs automatically, a few weeks after Step 2 
 - **arXiv** (cs.IR, cs.CL, cs.SE): papers only, and first-time submitters need an endorsement.
 - **Wikidata:** only add an item for yourself if you meet its notability policy.
 
-## Step 8: Search engines (15 min, once)
+## Step 8: Search engines & AI engines (15 min, once)
 
-1. **Google Search Console:** add a **URL-prefix** property for `https://gulzaib.vercel.app` (not a Domain property, since `vercel.app` DNS isn't editable). Choose the **HTML tag** verification method (Vercel's `cleanUrls: true` redirects `.html` URLs), copy the token, set `GOOGLE_SITE_VERIFICATION` in Vercel Environment Variables, redeploy, click **Verify**, and submit `https://gulzaib.vercel.app/sitemap.xml`.
-2. **Bing Webmaster Tools:** import the site from Search Console. Bing powers ChatGPT search and Copilot.
-3. After each deploy with new or changed posts, run `npm run blog:indexnow` so Bing, Yandex, Seznam and Naver re-crawl within minutes.
+1. **Google Search Console:** add a **URL-prefix** property for `https://gulzaib.vercel.app` (not a Domain property, since `vercel.app` DNS isn't editable). Choose the **HTML tag** verification method (Vercel's `cleanUrls: true` redirects `.html` URLs), copy the token, set `GOOGLE_SITE_VERIFICATION` in Vercel Environment Variables, redeploy, click **Verify**, and submit `https://gulzaib.vercel.app/sitemap.xml` and `https://gulzaib.vercel.app/rss.xml`.
+2. **Bing Webmaster Tools (powers Bing, DuckDuckGo, Yahoo, Ecosia, ChatGPT Search and Microsoft Copilot):** sign in at `bing.com/webmasters` with your Google account and click **Import from Google Search Console** (zero tags needed), or set `BING_SITE_VERIFICATION` in Vercel Environment Variables (`<meta name="msvalidate.01">`) and redeploy. Submit `https://gulzaib.vercel.app/sitemap.xml`.
+3. **Yandex Webmaster & Naver Search Advisor (optional):** if you want direct dashboard tracking there too, set `YANDEX_SITE_VERIFICATION` (`<meta name="yandex-verification">`) or `NAVER_SITE_VERIFICATION` (`<meta name="naver-site-verification">`) in Vercel Environment Variables and redeploy, then submit `/sitemap.xml`.
+4. **IndexNow (Bing/ChatGPT Search, Yandex, Seznam, Naver, Yep):** `.github/workflows/indexnow.yml` automatically pings `api.indexnow.org` after pushes to `main` (and can be triggered anytime via `npm run blog:indexnow` or GitHub Actions → **IndexNow**).
+5. **AI engines (ChatGPT, Claude, Perplexity, Google Gemini, Apple Intelligence, DuckAssist):** OpenAI (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`), Anthropic (`ClaudeBot`, `Claude-SearchBot`, `Claude-User`), and Perplexity (`PerplexityBot`, `Perplexity-User`) do not have manual URL submission portals—they rely on `robots.txt`, `/llms.txt`, `/llms-full.txt`, clean `/blog/<slug>.md` alternates, structured JSON-LD (`ProfilePage`, `Person`, `ScholarlyArticle`), and Bing/Google search indexes. All of those are published automatically on every build.
 
 ## Each time you publish
 
