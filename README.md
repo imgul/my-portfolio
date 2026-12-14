@@ -159,6 +159,7 @@ Every page gets its own `<head>` and its own 1200×630 share image. Nothing has 
 - **Titles:** a post's `<title>` is "Post title · Gul’s Notebook" when that fits in about 65 characters, otherwise just the post title. Set `seoTitle:` in the frontmatter to choose a shorter one.
 - **Audit:** the build ends with `scripts/seo-check.mjs`, which reads every page in `dist/` and **fails the build** on a missing title, description, canonical, Open Graph or Twitter tag, a share image that doesn't exist, invalid JSON-LD, a link to another host, a sitemap URL without a page, or a duplicate title or description. Warnings: titles over 70 characters, descriptions over 160 (Google cuts them off), share titles under 25, no `twitter:site`, missing alt text, and anything but exactly one `<h1>` (`<noscript>` doesn't count). Run it on its own with `npm run seo:check`.
 - **Domain:** URLs use `VITE_SITE_URL` (default `https://gulzaib.vercel.app`). Set it in Vercel if the site moves to a custom domain.
+- **Google Search Console:** set `GOOGLE_SITE_VERIFICATION` (or `VITE_GOOGLE_SITE_VERIFICATION`) in Vercel Environment Variables to emit `<meta name="google-site-verification" content="…" />` across every pre-rendered page (supports either the raw token or the full `<meta>` tag).
 
 ## Portrait, logo and icons
 

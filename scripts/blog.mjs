@@ -51,6 +51,13 @@ import { FOUNDER_SCENES, FOUNDER_BRIEFS } from './founder-covers.mjs'
 import { GUIDE_SCENES, GUIDE_BRIEFS } from './guide-covers.mjs'
 
 export const SITE_URL = (process.env.VITE_SITE_URL || 'https://gulzaib.vercel.app').replace(/\/$/, '')
+/** Google Search Console HTML-tag verification token (accepts either the raw token or the full <meta> tag). */
+export function parseGoogleVerification(raw = process.env.GOOGLE_SITE_VERIFICATION || process.env.VITE_GOOGLE_SITE_VERIFICATION || '') {
+  const s = String(raw).trim()
+  if (!s) return ''
+  return s.match(/\bcontent=["']([^"']+)["']/i)?.[1]?.trim() || s
+}
+export const GOOGLE_SITE_VERIFICATION = parseGoogleVerification()
 /** Author identity lives in src/blog/scholar.mjs (shared with the browser). */
 export const AUTHOR = { ...PERSON_INFO, url: SITE_URL, sameAs: sameAs() }
 const LINKEDIN = PROFILES.find((p) => p.id === 'linkedin')?.url || SITE_URL
@@ -802,6 +809,7 @@ export const NOT_FOUND_DESCRIPTION = 'This page doesn’t exist. Search Gul’s 
 /** The blog index's <title> and share title (search results show ~60 characters). */
 export const BLOG_INDEX_TITLE = `${BLOG_TITLE}: founder, engineering and AI notes`
 const TWITTER = PERSON_INFO.x ? [`<meta name="twitter:site" content="@${PERSON_INFO.x}" />`, `<meta name="twitter:creator" content="@${PERSON_INFO.x}" />`] : []
+const gscMeta = (token = parseGoogleVerification()) => (token ? [`<meta name="google-site-verification" content="${esc(token)}" />`] : [])
 
 export const postTitle = (p) => p.seoTitle ?? (`${p.title} · ${BLOG_TITLE}`.length <= 65 ? `${p.title} · ${BLOG_TITLE}` : p.title)
 
@@ -835,6 +843,7 @@ export function headTags({ post, posts, notFound, research, legal, series, lesso
     `<meta name="description" content="${esc(description)}" />`,
     `<meta name="author" content="${esc(AUTHOR.name)}" />`,
     notFound ? `<meta name="robots" content="noindex" />` : `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />`,
+    ...gscMeta(),
     notFound ? '' : `<link rel="canonical" href="${url}" />`,
     `<link rel="alternate" type="application/rss+xml" title="${esc(BLOG_TITLE)}" href="${SITE_URL}/rss.xml" />`,
     `<link rel="alternate" type="application/feed+json" title="${esc(BLOG_TITLE)}" href="${SITE_URL}/feed.json" />`,
@@ -927,6 +936,7 @@ export function legalHeadTags(l) {
     `<meta name="description" content="${esc(l.description)}" />`,
     `<meta name="author" content="${esc(AUTHOR.name)}" />`,
     `<meta name="robots" content="index, follow, max-snippet:-1" />`,
+    ...gscMeta(),
     `<link rel="canonical" href="${url}" />`,
     `<meta property="og:site_name" content="${esc(PERSON_INFO.name)}" />`,
     `<meta property="og:locale" content="en_US" />`,
@@ -1053,6 +1063,7 @@ export function homeHeadTags(content, posts) {
     `<meta name="description" content="${esc(meta.description)}" />`,
     `<meta name="author" content="${esc(AUTHOR.name)}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />`,
+    ...gscMeta(),
     `<link rel="canonical" href="${SITE_URL}/" />`,
     `<link rel="alternate" type="application/rss+xml" title="${esc(BLOG_TITLE)}" href="${SITE_URL}/rss.xml" />`,
     `<link rel="alternate" type="text/plain" title="llms.txt" href="${SITE_URL}/llms.txt" />`,
