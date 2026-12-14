@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useStore } from '../lib/store'
+import { isCrawler } from '../lib/crawler'
 import { fx } from '../lib/feedback'
 import { scrollTo } from '../lib/scroll'
 import { profile } from '../data/content'
@@ -29,6 +30,7 @@ function Letters({ word, offset }: { word: string; offset: number }) {
 }
 
 export default function Hero() {
+  const crawler = isCrawler()
   const entered = useStore((s) => s.entered)
   const root = useRef<HTMLElement>(null)
   const cta = useRef<HTMLButtonElement>(null)
@@ -36,7 +38,7 @@ export default function Hero() {
 
   // Intro
   useEffect(() => {
-    if (!entered) return
+    if (!entered || crawler) return
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.15 })
       tl.from('.hero__name .ch', { yPercent: 120, rotate: 8, duration: 1.4, stagger: 0.035, ease: 'expo.out' })
@@ -45,7 +47,7 @@ export default function Hero() {
         .from('.hero__bottom > *', { y: 30, opacity: 0, stagger: 0.1, duration: 1.1, ease: 'expo.out' }, '-=0.9')
     }, root)
     return () => ctx.revert()
-  }, [entered])
+  }, [entered, crawler])
 
   // Rotating word
   useEffect(() => {
@@ -53,6 +55,7 @@ export default function Hero() {
     const words = gsap.utils.toArray<HTMLElement>('.rotator__word')
     gsap.set(words, { yPercent: 110, opacity: 0 })
     gsap.set(words[0], { yPercent: 0, opacity: 1 })
+    if (crawler) return
     let i = 0
     const id = setInterval(() => {
       const cur = words[i]
